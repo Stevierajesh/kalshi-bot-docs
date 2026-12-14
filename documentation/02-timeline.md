@@ -123,10 +123,6 @@ Each step records what was asked, what was done, and any decision made.
     - deposits from `/portfolio/deposits`.
 
     This found the unexplained +$4.24 at about 4:50 AM.
-- **"Did the bot predict wrong?"** Not exactly. The bot copies the market's own
-  confidence: NEAR NO was 99.35% when it was picked. But second-by-second trades showed
-  NEAR had been a coin flip (54–75%) a minute earlier. The bot only sees the price at
-  the moment it scans.
 - **Loss study** (`backtest/bt/loss_study.py`, 11-loss-study.md):
   - Shaky legs (dipped below 98% in the minute before entry) are 40% of legs but **85%
     of losses**.
