@@ -2,11 +2,8 @@
 
 Each step records what was asked, what was done, and any decision made.
 
-## Getting started (Dec 9–10)
+## Setup and early incidents (Dec 9–10)
 
-1. **Malware check.** The `kalshi-bot` folder was reviewed and nothing malicious was found.
-2. **"Master prompt" comparison.** A pasted spec was compared against the code to see
-   what was implemented. On request, the prompt itself was not acted on.
 3. **Setup on Linux.** Covered the venv, `.env`, what `KALSHI_PRIVATE_KEY_PATH` is (the
    RSA key file Kalshi gives you with the API key ID), and the command to run continuously.
 4. **Dashboard.** Built a web UI, modelled on the `tinkerings/lancome` project, showing
