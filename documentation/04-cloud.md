@@ -46,10 +46,28 @@
 | `make stop-scheduled` | Removes the schedule and turns start-at-boot back on. Leaves the bot as it is. |
 
 All of these SSH into the VM with `gcloud compute ssh` and run `deploy/cloud_ctl.py`
-there. `start-scheduled` first copies `cloud_ctl.py` to the VM, because the timers run it
-from disk.
+there. The timers run the VM's own copy, `~/kalshi-bot/deploy/cloud_ctl.py`, which is kept
+current by push-to-main deploys. `start-scheduled` no longer copies anything (it did before
+Dec 14).
 
 ## Nightly schedule
+
+**How it works: it runs on the VM, not in Google Cloud.**
+- No Google Cloud scheduling service is involved (no Cloud Scheduler). The VM runs 24/7,
+  which is what's billed.
+- On the VM, Linux's built-in scheduler (systemd) has two **timers** that
+  `make start-scheduled` created:
+  - `kalshi-sched-start.timer` fires at 9:00 PM ET and starts the `kalshi-bot` service;
+  - `kalshi-sched-stop.timer` fires at 8:00 AM ET and stops it at a safe moment.
+- **Where they live:** small unit files in `~/.config/systemd/user/` on the VM
+  (`kalshi-sched-*.timer` and `.service`). They run `~/kalshi-bot/deploy/cloud_ctl.py`,
+  which deploys keep up to date.
+- **The dashboard** is a separate service that runs all the time and isn't scheduled.
+- **The laptop plays no part.** The schedule only breaks if the VM is stopped or billing lapses.
+- **Commands:** `make status` shows the next start and stop. `make stop-scheduled` turns
+  the schedule off.
+
+**Details:**
 
 - **9:00 PM ET:** `kalshi-sched-start` starts the bot, unless it's already running.
   - It also fires 1 minute after boot, but only starts the bot inside the hours.
