@@ -2,6 +2,19 @@
 
 ## Decisions waiting on the owner
 
+- **Balance is $1.94 after the Dec 14 loss.** The schedule still starts the bot at 9 PM
+  every night, and it keeps betting at about the $1 minimum. `make stop-scheduled`
+  pauses it. Deposit or pause before changing settings.
+- **Shaky-leg filter (new, Dec 14): the biggest lever found so far** (11-loss-study.md).
+  - Drop legs whose price dipped below 98% in the minute before entry, optionally with
+    `MIN_PROB=0.99`.
+  - Backtest: 1 loss per about 230 bets instead of 44, with the same EV per bet, and about
+    half the bets.
+  - **Not built.** The bot would need each leg's prices from :13:00, either by watching
+    from then or by reading 1-minute candles at :14:00. Offered; waiting on the owner.
+- **Unexplained +$4.24 on Dec 14** (between 4:45 and 4:59 AM ET). No settlement, fill or
+  deposit matches it. Check the activity history in the Kalshi app.
+
 - **Cash-out rule.** Both live cash-outs were false alarms (see 07-live-results.md). The
   options are:
   - keep it at 80%;
@@ -20,6 +33,8 @@
   premiums in the log (`best_premium`, and fill price minus fair). If fills drift above
   about 3–4¢, consider restoring a cap. The backtest says every cent of premium costs
   about 0.7% of EV per bet.
+  - **They drifted on Dec 13→14** (a weekday night): median about 5¢, up to 8.6¢, compared
+    with about 1¢ on weekend nights.
 
 ## Code and ops
 
@@ -30,9 +45,9 @@
   7 nights in about half of the resampled paths. Consider staking less than 100% below
   $45.20.
 
-- **Check the first night with the new settings (Dec 13→14).**
-  - The startup log should show `max stake per bet: $100.00`.
-  - Each `monitoring` line should say `exit below 50% (10 checks in a row)`.
+- ~~Check the first night with the new settings~~ **Checked Dec 14:** the startup log
+  shows `max stake per bet: $100.00`, and every monitoring line says `exit below 50% (10
+  checks in a row)`.
 - **Laptop vs VM:** the VM has older copies of `Makefile`, `deploy/GOOGLE_CLOUD.md` and no
   `.gitignore`. The VM doesn't use these files, so nothing breaks.
 

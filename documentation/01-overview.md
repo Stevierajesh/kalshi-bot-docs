@@ -33,9 +33,17 @@ about 93¢. Makers usually quote above fair; the difference is the "premium".
 ## Why it can lose
 
 - **A leg really fails.** Then the whole stake is lost, unless the cash-out saves part of it.
+  This first happened live on Dec 14: NEAR finished exactly on its strike, and the balance
+  went from $44.22 to $1.94.
+- **Shaky legs.** Legs whose price dipped below 98% in the minute before entry cause 85%
+  of leg losses, though they're only 40% of legs (11-loss-study.md). The bot currently
+  can't see this: it only looks at the price at the moment it scans.
+- **Weekday nights.** From Sunday evening to Friday, metal, energy and currency markets
+  are open too. Combos then have 10–20 legs, and those markets fail about twice as often
+  as crypto.
 - **False alarms.** In the last minute, a price sitting near the strike swings wildly.
-  The cash-out can sell a combo that would have won. This happened on both of the last
-  two nights (see 07-live-results.md).
+  The cash-out can sell a combo that would have won. This happened 3 times in the first
+  4 nights (see 07-live-results.md).
 - **All-in sizing.** One full loss wipes out the account. The backtest shows that
   all-in sizing eventually ends unable to bet, even though each bet wins about 97.5% of
   the time.

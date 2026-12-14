@@ -118,3 +118,26 @@ Each step records what was asked, what was done, and any decision made.
 
 - **Night of Dec 13→14:** first real loss. NEAR finished exactly on its strike;
   the balance went $44.22 → $1.94. See 07-live-results.md.
+  - Logs saved as `cloud-logs/kalshi-bot-20261214-1105.txt`.
+  - Checked against Kalshi itself:
+    - leg results from the public market data;
+    - real fill prices from `/portfolio/fills`;
+    - every settlement from `/portfolio/settlements`;
+    - deposits from `/portfolio/deposits`.
+
+    This found the unexplained +$4.24 at about 4:50 AM.
+- **"Did the bot predict wrong?"** Not exactly. The bot copies the market's own
+  confidence: NEAR NO was 99.35% when it was picked. But second-by-second trades showed
+  NEAR had been a coin flip (54–75%) a minute earlier. The bot only sees the price at
+  the moment it scans.
+- **Loss study** (`backtest/bt/loss_study.py`, 11-loss-study.md):
+  - Shaky legs (dipped below 98% in the minute before entry) are 40% of legs but **85%
+    of losses**.
+  - Legs entered at only 98–99% are 13% of legs but 63% of losses.
+  - Hour of day, weekday and volume barely matter.
+  - Dropping shaky legs: 1 loss per about 230 bets instead of 44, at the same EV.
+
+  A shaky-leg filter for the bot was offered; not built yet.
+- **Documentation site.** `risk-averse/` became its own git repository
+  (`github.com/Stevierajesh/kalshi-bot-docs`). `site/build.py` turns `documentation/`
+  into a static site in `site/dist/`. All docs were updated with everything above.

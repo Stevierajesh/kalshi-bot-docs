@@ -80,7 +80,7 @@ def render_table(lines: list[str]) -> str:
         rows.append(cells)
     if not rows:
         return ""
-    head, body = rows[0], rows[1:]
+    head, body = rows[0], rows[2:]  # rows[1] is the |---| separator
     parts = ['<div class="table-wrap"><table><thead><tr>']
     parts.extend(f"<th>{inline_markdown(cell)}</th>" for cell in head)
     parts.append("</tr></thead>")

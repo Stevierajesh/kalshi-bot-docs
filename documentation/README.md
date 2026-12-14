@@ -32,10 +32,14 @@ bot or the cloud setup.
 ## Where things are
 
 ```
-risk-averse/
-  kalshi-bot/        the bot + dashboard (git: github.com/Stevierajesh/kalshi-bot, private)
-  backtest/          historical backtest engine (reports in backtest/out/)
-  cloud-logs/        journal dumps from the cloud VM, one file per pull
-  documentation/     these notes
+risk-averse/         git: github.com/Stevierajesh/kalshi-bot-docs (docs, backtest code, site)
+  kalshi-bot/        the bot + dashboard, its own repo (github.com/Stevierajesh/kalshi-bot, private)
+  backtest/          historical backtest engine (data and reports are not in git)
+  cloud-logs/        journal dumps from the cloud VM, one file per pull (not in git)
+  documentation/     these notes (the source of the site)
+  site/              build.py turns documentation/ into a static site in site/dist/
   kalshi-bot-backup-20261211-2022/   copy of the bot before the quote-expiry fix
 ```
+
+To rebuild the site after editing a note, run `python3 site/build.py`. To preview it,
+run `python3 -m http.server 8000 --directory site/dist`.

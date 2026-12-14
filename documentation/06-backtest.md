@@ -62,6 +62,17 @@ prints, which the 1-minute candles can't do. Results are in 10-cashout-backtest.
   `MAX_COMBO_PREMIUM`, so `MAX_COMBO_COST` (0.99) is the only price limit.
 - The database was extended to Dec 13, 20:30 UTC.
 
+## Loss study (Dec 14)
+
+`bt/loss_study.py` measures each chosen leg's prices over the 5 minutes before entry and
+compares legs that lost with legs that won, over 108 days and 96,699 legs.
+- **Shaky legs** (dipped below 98% in the minute before entry) are 40% of legs but **85%
+  of losses**.
+- Dropping them cuts combo losses from 1 in 44 bets to about 1 in 227, at the same EV per
+  bet.
+
+Full results are in 11-loss-study.md.
+
 ## Status
 
 The 180-day archive download stopped part-way, with about 77 days complete. It can be

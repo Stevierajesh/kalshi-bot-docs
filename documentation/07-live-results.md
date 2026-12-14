@@ -12,9 +12,23 @@ All times are ET unless marked UTC. The raw logs are in `risk-averse/cloud-logs/
 | *(+$10 deposited)* | | $22.60 | New baseline |
 | Dec 11, 8:46 PM → Dec 12, 9:42 AM | 16 executed, 34 no quote, 1 cancelled | $22.60 → $29.83 → **$22.97** | XRP false-alarm cash-out |
 | Dec 12, 9:47 PM → Dec 13, 8:00 AM | 19 executed, 21 no quote, 1 cancelled | $22.97 → **$23.12** (then $23.44 after the last settlement) | First scheduled run; NEAR false-alarm cash-out |
+| Dec 13, 9:00 PM → Dec 14, 8:00 AM | 31 executed, 11 no quote, 2 cancelled | $23.44 → $44.22 → **$1.94** | Weekday night (7–20 legs); ZEC false alarm; **NEAR real loss** |
 
-Every combo held to settlement has won so far. **Both losses came from cash-outs on
-combos that would have won.**
+**Record after 4 nights:**
+- Every combo held to settlement from Dec 11 to Dec 14 has won: 62 out of 62 (15 + 18 + 29).
+- 4 cash-outs: 3 were false alarms (XRP, NEAR, ZEC) and 1 was a real loss (NEAR, Dec 14).
+- The real loss took about 96% of the balance, because the bot stakes everything.
+
+**Log files** (`risk-averse/cloud-logs/`, one per pull, each covering everything since
+Dec 10):
+
+| File | Covers |
+|---|---|
+| `kalshi-bot-20261210-1322.txt` | first live runs |
+| `kalshi-bot-20261211-1846.txt` | to Dec 11 evening |
+| `kalshi-bot-20261212-0943.txt` | to Dec 12 morning |
+| `kalshi-bot-20261213-1534.txt` | to Dec 13 afternoon (adds the schedule timers) |
+| `kalshi-bot-20261214-1105.txt` | to Dec 14 morning (adds the dashboard) |
 
 ## Night of Dec 11→12: XRP false alarm
 
@@ -28,6 +42,26 @@ combos that would have won.**
     came back after fees.
 - **The drop was real, not a glitch.** Kalshi trades show thousands of contracts at
   58–88% (low of 58% at 9:29:18), and a recovery to 96% by 9:29:30.
+
+
+XRP NO trades, from Kalshi's public trade history:
+
+| Time (ET) | XRP NO trading at | What happened |
+|---|---|---|
+| 9:29:00 | 99.4% | The bot scans and picks the leg |
+| 9:29:02–05 | 98% → 97% | Slipping while the bot buys |
+| 9:29:06 | 90–94% | 3,200 contracts trade |
+| 9:29:07 | ~92% | The bot's buy fills, below the 99.3% it was priced at |
+| 9:29:12–14 | 80–92% | |
+| 9:29:15–16 | 68–86% | The bot reads 80.5% twice and sells |
+| 9:29:18 | low of 58% | 4,500 contracts trade |
+| 9:29:30 | 96% | Recovering |
+| 9:29:43 | 99.8% | |
+
+- **Buy timing:** the bot priced the combo from the 9:29:00 scan, but the fill came at
+  9:29:07. Scan 0.8s + combo/RFQ 0.9s + quote competition 0.4s + maker confirmation 5.2s.
+  The leg had dropped during the confirmation, which nothing can undo once a quote is
+  accepted.
 - **Result:** XRP finished at **$0.7855 against a $0.7857 strike**. NO won by $0.0002.
   **All 6 legs won.** Holding would have paid $30.21, so the cash-out cost about $7.30.
 - **Follow-up:** `EXIT_BELOW` was lowered 90% → 80%. A pre-accept re-check was
@@ -92,7 +126,7 @@ safe moment and stopped at exactly 8:00:00.
 
 **Result:** $23.44 → peak $44.22 → **$1.94**.
 - 44 windows with a plan: 31 executed, 11 no acceptable quote, 2 cancelled.
-- 28 combos held to settlement and all won. 2 cash-outs and 1 held scare (below).
+- 29 combos held to settlement and all won (Kalshi shows 29 paid settlements). 2 cash-outs and 1 held scare (below).
 - The schedule started the bot at 9:00 PM and stopped it at 8:00:01 AM, cleanly.
 
 **What was different: a weekday night.** On Sunday evening the commodity and FX
@@ -125,8 +159,80 @@ safe moment and stopped at exactly 8:00:00.
   - Holding would have paid $0. The cash-out saved about $1.76.
 - **After that:** 5 more wins on about $1.80 stakes, ending at $1.94.
 
+**Every bet that night:**
+
+| Time (ET) | Legs | Fair | Paid | Premium | Stake | Outcome |
+|---|---|---|---|---|---|---|
+| 9:14 PM | 11 | 94.5% | 97.4¢ | +2.9¢ | $23.44 | won (held) |
+| 9:29 PM | 14 | 93.7% | 97.6¢ | +3.9¢ | $24.02 | won (held) |
+| 9:44 PM | 14 | 93.3% | 96.3¢ | +3.0¢ | $24.57 | won (held) |
+| 9:59 PM | 16 |  |  |  |  | cancelled |
+| 10:14 PM | 10 | 95.4% | 98.3¢ | +2.9¢ | $25.45 | won (held) |
+| 10:29 PM | 18 | 92.0% | 98.0¢ | +6.0¢ | $25.86 | won (held) |
+| 10:44 PM | 13 | 91.3% | 96.9¢ | +5.6¢ | $26.35 | won (held) |
+| 10:59 PM | 14 | 93.3% | 98.8¢ | +5.5¢ | $27.13 | cashed out (ZEC, false alarm): sold 96.8¢ |
+| 11:14 PM | 7 | 96.8% | 96.5¢ | -0.3¢ | $26.50 | won (held) |
+| 11:29 PM | 13 | 90.2% | 96.8¢ | +6.6¢ | $27.40 | won (held) |
+| 11:44 PM | 9 |  |  |  |  | no acceptable quote |
+| 11:59 PM | 12 | 93.7% | 96.8¢ | +3.1¢ | $28.24 | won (held) |
+| 12:14 AM | 15 | 91.9% | 98.3¢ | +6.4¢ | $29.11 | won (held) |
+| 12:29 AM | 10 | 93.6% | 97.0¢ | +3.4¢ | $29.57 | won (held) |
+| 12:44 AM | 14 | 91.9% | 97.6¢ | +5.7¢ | $30.43 | won (held) |
+| 12:59 AM | 11 |  |  |  |  | no acceptable quote |
+| 1:14 AM | 14 |  |  |  |  | no acceptable quote |
+| 1:29 AM | 10 |  |  |  |  | no acceptable quote |
+| 1:44 AM | 14 | 91.1% | 98.4¢ | +7.3¢ | $31.12 | won (held) |
+| 1:59 AM | 9 | 96.0% | 98.6¢ | +2.6¢ | $31.59 | won (held) |
+| 2:14 AM | 15 | 93.5% | 98.7¢ | +5.2¢ | $32.01 | won (held) |
+| 2:29 AM | 19 |  |  |  |  | no acceptable quote |
+| 2:44 AM | 10 |  |  |  |  | no acceptable quote |
+| 2:59 AM | 11 | 91.2% | 98.8¢ | +7.6¢ | $32.40 | won (held) |
+| 3:14 AM | 8 | 93.5% | 97.5¢ | +4.0¢ | $32.77 | won (held) |
+| 3:29 AM | 20 | 88.2% | 96.0¢ | +7.8¢ | $33.55 | won (held) |
+| 3:44 AM | 13 |  |  |  |  | no acceptable quote |
+| 3:59 AM | 9 | 95.0% | 97.9¢ | +2.9¢ | $34.85 | won (held) |
+| 4:14 AM | 14 | 90.3% | 97.5¢ | +7.2¢ | $35.54 | won (held; NATGAS scare 7/10) |
+| 4:29 AM | 10 | 96.1% | 98.5¢ | +2.4¢ | $36.39 | won (held) |
+| 4:44 AM | 14 | 92.0% | 96.3¢ | +4.3¢ | $36.90 | won (held) |
+| 4:59 AM | 12 |  |  |  |  | no acceptable quote |
+| 5:14 AM | 11 | 93.6% | 97.0¢ | +3.4¢ | $42.55 | won (held) |
+| 5:29 AM | 13 | 93.7% | 98.9¢ | +5.2¢ | $43.77 | won (held) |
+| 5:44 AM | 18 |  |  |  |  | cancelled |
+| 5:59 AM | 12 | 93.2% | 98.0¢ | +4.8¢ | $44.22 | **lost**: cashed out (NEAR, real loss) at 4.2¢ |
+| 6:14 AM | 12 |  |  |  |  | no acceptable quote |
+| 6:29 AM | 14 |  |  |  |  | no acceptable quote |
+| 6:44 AM | 20 | 89.1% | 97.7¢ | +8.6¢ | $1.78 | won (held) |
+| 6:59 AM | 14 | 90.7% | 98.5¢ | +7.8¢ | $1.82 | won (held) |
+| 7:14 AM | 13 | 94.4% | 98.6¢ | +4.2¢ | $1.84 | won (held) |
+| 7:29 AM | 16 |  |  |  |  | no acceptable quote |
+| 7:44 AM | 15 | 91.8% | 98.3¢ | +6.5¢ | $1.87 | won (held) |
+| 7:59 AM | 13 | 91.4% | 97.6¢ | +6.2¢ | $1.90 | won (held) |
+
+**The NEAR leg was shaky before the bot bought it.** The bot doesn't make its own
+prediction: it bets on legs the market already prices at 98% or more, and at 5:59:00 the
+market priced NEAR NO at 99.35%. The combo's fair value was 93.2%, so a loss like this
+is expected about once in 15 bets of that kind. But NEAR NO's trades in 10-second
+buckets show it had been a coin flip a minute earlier:
+
+| Time (ET) | NEAR NO trading at |
+|---|---|
+| 5:58:00 | **54–75%** |
+| 5:58:10 | 69–94% |
+| 5:58:20 | 89–96% |
+| 5:58:50 | 99%, when the bot scanned and picked it |
+| 5:59:00 | 49–99.9% (bot's buy fills at 5:59:05) |
+| 5:59:10 | 33–61% |
+| 5:59:20 | 13–39% |
+| 5:59:30 onwards | 0.1–65% |
+
+The bot only sees the price at the moment it scans. This led to the loss study
+(11-loss-study.md): legs that dipped like this in the minute before entry cause 85% of
+all leg losses.
+
 **Lessons:**
 - **The loss the backtest predicted happened**: about one real loss every 37 bets, and
   all-in sizing loses everything at once.
+- **Shaky legs are the main cause of losses** (11-loss-study.md). A rule that drops legs
+  that dipped below 98% in the minute before entry would have dropped this NEAR leg.
 - **Weekday nights mean many more legs.** Combined with no premium cap, that gave lower
   fair values and higher premiums than any previous night.
