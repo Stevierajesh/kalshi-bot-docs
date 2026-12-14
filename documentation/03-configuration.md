@@ -17,7 +17,12 @@ EXIT_BELOW=0.50
 EXIT_CONFIRM_CHECKS=10
 # never stake more than $100 on one bet (on top of the 100%/50% tiers above)
 MAX_STAKE=100
+# shaky-leg filter (rule C, loss study Dec 14)
+SHAKY_BELOW=0.98
+SHAKY_EXEMPT_ABOVE=0.999
 ```
+
+`MIN_PROB` is **0.99** since Dec 14 (it was 0.98).
 
 Backup of the previous file: `kalshi-bot/.env.live.before-maxstake-20261213`.
 
@@ -55,6 +60,7 @@ wins. A bad value makes the bot refuse to start.
 | Dec 12 | `EXIT_BELOW` 0.90 → **0.80** | The XRP false-alarm cash-out |
 | Dec 12 | Removed the 9¢/5¢ premium lines (back to 3¢) | The 9¢ cap never changed a fill; the backtest says a higher premium loses money |
 | Dec 12, 9:40 PM ET | **Premium cap removed from the code**; `MAX_COMBO_COST=0.99` only | Owner's decision, made outside the chat |
+| Dec 14, from the 9 PM run | `MIN_PROB` 0.98 → **0.99**; shaky-leg filter on: `SHAKY_BELOW=0.98`, `SHAKY_EXEMPT_ABOVE=0.999` (60s lookback) | Loss study rule C: 1 loss per ~372 bets instead of 44 (11-loss-study.md) |
 | Dec 13, deployed 4:55 PM ET (first night: Dec 13→14) | `EXIT_BELOW` 0.80 → **0.50**, `EXIT_CONFIRM_CHECKS` 2 → **10**, new **`MAX_STAKE=100`** (tiers unchanged) | Matches the $100 → ~$8,000 backtest run (10-cashout-backtest.md). Without a cap, the bot stalls once half the balance is more than makers will fill. |
 
 ## Notes on the premium cap

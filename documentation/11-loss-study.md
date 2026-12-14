@@ -133,3 +133,16 @@ SHAKY_EXEMPT_ABOVE=0.999
 **One difference from the backtest:** live readings are true mid-prices once a second. The
 backtest used 1-minute candle extremes, which dip deeper, so live may drop slightly fewer
 legs than the backtest did.
+
+## Live check and switch-on (Dec 14)
+
+**Read-only live check, before the 12:44 PM entry:**
+- 59 seconds of watching, 58 price reads, no errors.
+- 18 legs qualified at 98%+. **1 was dropped:** COPPER NO, 98.0% at entry but 81% during
+  the previous minute. It settled NO, so it would have won this time.
+- The other 17 were steady (most never went below 99.6%).
+
+**Switched on for the 9 PM run:**
+- PR #1 merged; the deploy (`e6da36c`) restarted only the dashboard.
+- `.env.live` on the VM and the laptop got `MIN_PROB=0.99`, `SHAKY_BELOW=0.98` and
+  `SHAKY_EXEMPT_ABOVE=0.999`.

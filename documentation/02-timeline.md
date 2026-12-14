@@ -151,3 +151,7 @@ Each step records what was asked, what was done, and any decision made.
   not merged). Follow-up study: 99.9%+ legs never lost, even shaky ones; 98–99% legs are
   risky even when steady. Best rule (C): 1 loss per ~372 bets instead of 44, at the same
   EV. See 11-loss-study.md.
+- **Filter switched on** for the Dec 14 9 PM run. The read-only live check at 12:44 PM
+  dropped 1 of 18 legs (COPPER, 81% dip). PR #1 merged and deployed automatically
+  (`e6da36c`); `.env.live` changed on the VM and the laptop. The owner left the balance at
+  $1.94.
