@@ -68,3 +68,68 @@ EV is per bet at fair + 1.35¢. "1 loss per" is the number of bets per losing be
 - **To use this live:** the bot would need each leg's prices over the minute before
   entry. It could start watching at :13:00, or read 1-minute candles at :14:00. Not built
   yet.
+
+## Follow-up: entry chance × shakiness (Dec 14)
+
+Each leg is split by its entry chance and by how far it dipped in the minute before entry.
+There are 96,699 legs, 206 of which lost.
+
+| Entry chance | Minute before entry | Share of legs | Lost | Fail rate | Share of losses |
+|---|---|---|---|---|---|
+| 98–99% | steady (stayed ≥ 98%) | 1.6% | 9 | 0.60% | 4.4% |
+| 98–99% | dipped to 90–98% | 5.9% | 43 | 0.75% | 20.9% |
+| 98–99% | dipped below 90% | 5.7% | 78 | **1.41%** | **37.9%** |
+| 99–99.9% | steady | 30.6% | 22 | **0.07%** | 10.7% |
+| 99–99.9% | dipped to 90–98% | 15.8% | 35 | 0.23% | 17.0% |
+| 99–99.9% | dipped below 90% | 7.5% | 19 | 0.26% | 9.2% |
+| 99.9%+ | steady | 28.5% | 0 | 0.00% | 0% |
+| 99.9%+ | dipped to 90–98% | 3.7% | 0 | 0.00% | 0% |
+| 99.9%+ | dipped below 90% | 0.7% | 0 | 0.00% | 0% |
+
+**What this shows:**
+- **99.9%+ legs never lost** (0 of 31,847), even after a dip. Don't drop them.
+- **98–99% legs are risky even when steady** (0.60%, 9× a steady 99–99.9% leg).
+- **For 99–99.9% legs, a dip triples or quadruples the risk** (0.07% → 0.23–0.26%).
+
+**Combined rules** (same simulation as above: EV at fair + 1.35¢, and at + 5¢):
+
+| Rule | Bets | 1 loss per (all / first 60% / last 40%) | EV | EV at +5¢ |
+|---|---|---|---|---|
+| Bot as it is | 7,808 | 44 / 53 / 36 | 2.47% | 0.47% |
+| A: drop legs that dipped below 98% | 4,085 | 227 / 332 / 174 | 2.58% | 1.34% |
+| B: A, but keep 99.9%+ legs | 4,161 | 219 / 288 / 179 | 2.58% | 1.37% |
+| **C: drop legs under 99%; drop legs under 99.9% that dipped below 98%** | 3,717 | **372 / 558 / 292** | 2.52% | **1.76%** |
+| D: as C, with the dip line at 95% | 4,624 | 257 / 570 / 168 | 2.63% | 1.62% |
+| E: as C, with the dip line at 90% | 5,115 | 142 / 177 / 117 | 2.42% | 1.45% |
+| MIN_PROB 0.99 only | 5,777 | 116 / 126 / 105 | 2.37% | 1.23% |
+
+**Rule C** has the fewest losses and the best EV at weekday-style premiums. It rests on only
+10 losses, so the exact rate is uncertain.
+
+## Built: shaky-leg filter (Dec 14), off by default
+
+**Code:** branch `shaky-leg-filter`, pull request
+[#1](https://github.com/Stevierajesh/kalshi-bot/pull/1). It's not merged, so it isn't
+deployed.
+
+**How it works:**
+- 60 seconds before entry, the bot scans the window's markets and reads them once a second
+  until entry, keeping each side's lowest price.
+- At entry, it drops legs that went below `SHAKY_BELOW`, unless they're at
+  `SHAKY_EXEMPT_ABOVE` or more.
+- New bot state `watching`; `make stop` and deploys treat it as busy.
+- Dropped legs are logged (`shaky ...: dropped`, plus a `shaky` event), and the settings
+  are shown on the dashboard.
+- 6 new tests; 40 pass, on GitHub too.
+
+**Settings for rule C** (add to `.env.live` on the VM after merging):
+
+```
+MIN_PROB=0.99
+SHAKY_BELOW=0.98
+SHAKY_EXEMPT_ABOVE=0.999
+```
+
+**One difference from the backtest:** live readings are true mid-prices once a second. The
+backtest used 1-minute candle extremes, which dip deeper, so live may drop slightly fewer
+legs than the backtest did.

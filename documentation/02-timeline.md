@@ -147,3 +147,7 @@ Each step records what was asked, what was done, and any decision made.
   - First real deploy: `0fe6255`, 49 seconds, nothing restarted.
 
   See 04-cloud.md.
+- **Shaky-leg filter built** on branch `shaky-leg-filter` (pull request #1, off by default,
+  not merged). Follow-up study: 99.9%+ legs never lost, even shaky ones; 98–99% legs are
+  risky even when steady. Best rule (C): 1 loss per ~372 bets instead of 44, at the same
+  EV. See 11-loss-study.md.

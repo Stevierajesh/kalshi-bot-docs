@@ -5,7 +5,10 @@
 - **Balance is $1.94 after the Dec 14 loss.** The schedule still starts the bot at 9 PM
   every night, and it keeps betting at about the $1 minimum. `make stop-scheduled`
   pauses it. Deposit or pause before changing settings.
-- **Shaky-leg filter (new, Dec 14): the biggest lever found so far** (11-loss-study.md).
+- **Shaky-leg filter: BUILT Dec 14, waiting to be merged** (pull request #1, off by default).
+  To use it: merge, then add `MIN_PROB=0.99`, `SHAKY_BELOW=0.98` and
+  `SHAKY_EXEMPT_ABOVE=0.999` to `.env.live` on the VM. Background below
+  (11-loss-study.md).
   - Drop legs whose price dipped below 98% in the minute before entry, optionally with
     `MIN_PROB=0.99`.
   - Backtest: 1 loss per about 230 bets instead of 44, with the same EV per bet, and about
