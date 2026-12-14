@@ -141,3 +141,16 @@ Each step records what was asked, what was done, and any decision made.
 - **Documentation site.** `risk-averse/` became its own git repository
   (`github.com/Stevierajesh/kalshi-bot-docs`). `site/build.py` turns `documentation/`
   into a static site in `site/dist/`. All docs were updated with everything above.
+- **Minimum-edge check explained** (built Dec 13, uncommitted, off). It would have
+  skipped 26 of the night's 31 bets at a 0% minimum edge, including the NEAR loss
+  (expected −0.97%). The night's average expected profit was about −0.7% per bet. The
+  owner chose to fix the setup first.
+- **Push-to-main deploys** (GitHub Actions + Workload Identity Federation):
+  - Created `github-deploy` (VM-only permissions), pool `github` / provider
+    `kalshi-bot-repo` (this repo's `main` only), and 3 repository variables.
+  - Installed git on the VM and turned `~/kalshi-bot` into a git copy, after a backup.
+  - `make start-scheduled` no longer copies files onto the VM.
+  - Rehearsed on the laptop: a normal deploy, a safe bot restart, and a rollback.
+  - First real deploy: `0fe6255`, 49 seconds, nothing restarted.
+
+  See 04-cloud.md.

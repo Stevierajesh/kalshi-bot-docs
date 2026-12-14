@@ -73,15 +73,38 @@ gcloud compute ssh kalshi-bot --zone=us-east1-b --project=kalshi-bot-fe982c \
   > ../cloud-logs/kalshi-bot-$(date +%Y%m%d-%H%M).txt
 ```
 
-## Deploying code
+## Deploying code: push to main (since Dec 14)
 
-Copy the changed files with `gcloud compute scp`. File copies need `--scp-flag`, not
-`--ssh-flag`. Then check the SHA-256 of each file on both sides. Restart the bot only with
-the owner's OK, and between windows.
+**Pushing to `main` on GitHub deploys to the VM** (`kalshi-bot/.github/workflows/deploy.yml`).
+Don't copy files onto the VM by hand: `~/kalshi-bot` is now a git copy, and local edits there
+block deploys.
 
-**Backups:**
-- `~/kalshi-bot-backup-20261212-0145/` on the VM (before the Dec 12 deploy);
-- `~/env.live.before-premium-removal` on the VM.
+1. **Tests run on GitHub** for every push and pull request. A failure stops the deploy.
+2. **GitHub signs in to Google Cloud** with Workload Identity Federation. There is no
+   stored key. Only `Stevierajesh/kalshi-bot` on `main` is trusted, and the service account
+   `github-deploy` can manage only the `kalshi-bot` VM.
+3. **A temporary SSH key** (expires after 15 minutes) goes on the VM and is removed
+   afterwards. The VM's host key is pinned in the repository variable `VM_HOST_KEY`.
+4. **The commit is git-pushed into `~/kalshi-bot`.** `.env*`, `*.pem`, `logs-live/` and
+   `venv/` are ignored and never touched.
+5. **`cloud_ctl.py deploy <sha>`:**
+   - re-runs the tests on the VM and checks that `.env.live` loads; if either fails, it
+     **rolls back** and restarts nothing;
+   - installs changed requirements and service files;
+   - restarts the dashboard if its files changed;
+   - restarts the bot only if bot files changed, at a **safe moment** (waiting up to 14
+     minutes; otherwise it warns and the bot picks up the new code at its next start).
+
+**Records and fixes:**
+- Each run's log is in the repository's Actions tab. The last good commit is in
+  `~/.kalshi-deploy-last` on the VM.
+- **Roll back:** `git revert` the bad commit and push.
+- **Run it again:** "Run workflow" on the Actions page.
+- **First deploy:** commit `0fe6255` on Dec 14, 49 seconds. Nothing restarted, because no
+  bot or dashboard code changed.
+- **Backup** of the VM folder from before git: `~/kalshi-bot-backup-20261214-pregit/`.
+- **Full setup details** (IAM roles, pool, provider, variables) are in
+  `kalshi-bot/deploy/GOOGLE_CLOUD.md`.
 
 ## Security to-do
 

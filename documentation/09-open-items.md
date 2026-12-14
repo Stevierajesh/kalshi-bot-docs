@@ -64,14 +64,22 @@
 - ~~Dashboard balance lags~~ **Fixed Dec 13:** the dashboard reads Kalshi's live balance
   every 60s when no bet is open (commit `b16a9a8`, deployed).
 
-- **Deploys are manual** (`gcloud compute scp` + hash check + restart). The owner wants to move
-  to **GitHub Actions later, not yet**. Planned shape:
+- ~~Deploys are manual~~ **Done Dec 14: a push to `main` deploys through GitHub Actions**
+  (04-cloud.md). It was built to the plan below:
   - Workload Identity Federation for auth (no key in GitHub).
   - The VM becomes a git checkout; secrets stay on the VM only.
   - Push to `main` → tests → `git pull` on the VM.
   - Restart the dashboard right away. Let the bot pick up the code at the 9 PM scheduled
     start, or restart it only at a safe moment (the `make stop` check).
-  - Work on branches and merge to `main` only what should go live.
+  - Work on branches and merge to `main` only what should go live. **Pushing to `main`
+    now trades real money with the new code.** Use a branch and a pull request for anything
+    not ready (pull requests are tested, never deployed).
+- **Minimum-edge check is still uncommitted** in the laptop's `kalshi-bot` working tree
+  (`bot.py`, `config.py`, `telemetry.py`, `static/app.js`, `README.md`,
+  `tests/test_execution.py`). The owner declined it for now (Dec 14). If it's committed to
+  `main`, it deploys but stays off until `WIN_RATE_BY_FAIR` is set in `.env.live`.
+- **GitHub Actions warns that Node 20 is deprecated** for `checkout@v4`, `setup-python@v5`
+  and the two `google-github-actions` steps. They still run. Bump the versions sometime.
 
 ## Things to watch each morning
 
