@@ -1,0 +1,22 @@
+# Secrets and live runtime files
+kalshi-bot/
+kalshi-bot/.env*
+!kalshi-bot/.env.example
+!kalshi-bot/.env.dashboard.example
+kalshi-bot/*.pem
+kalshi-bot/logs-live/
+cloud-logs/
+
+# Backtest caches and generated reports
+backtest/data/
+backtest/out/
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+
+# Local site previews
+site/.server.pid

@@ -1,0 +1,120 @@
+# Timeline
+
+Each step records what was asked, what was done, and any decision made.
+
+## Getting started (Dec 9–10)
+
+1. **Malware check.** The `kalshi-bot` folder was reviewed and nothing malicious was found.
+2. **"Master prompt" comparison.** A pasted spec was compared against the code to see
+   what was implemented. On request, the prompt itself was not acted on.
+3. **Setup on Linux.** Covered the venv, `.env`, what `KALSHI_PRIVATE_KEY_PATH` is (the
+   RSA key file Kalshi gives you with the API key ID), and the command to run continuously.
+4. **Dashboard.** Built a web UI, modelled on the `tinkerings/lancome` project, showing
+   status, balance, trades, the open position and a live log. Then:
+   - health-check requests were taken out of the log, because they were clogging it;
+   - Flask was added to the requirements.
+5. **Incidents on the demo account:**
+   - A 504 RPC error from Kalshi, which was transient.
+   - An accidental Ctrl+Z suspended the bot mid-trade. The balance went from 100 to 0.27
+     on demo.
+   - The laptop was checked so it doesn't sleep when plugged in.
+6. **First overnight emergency cash-out failed.** The sell RFQ was rejected with
+   `expired`. The cause: Kalshi allows only one open RFQ per market, and the buy RFQ was
+   still open. **Fix:** close the buy RFQ before the sell RFQ, and retry.
+7. **Real money: $10 start.** The live API key was swapped in, and `.env.live` was
+   created with its own `LOG_DIR=logs-live`.
+
+## Cloud (Dec 10–11)
+
+8. **Google Cloud.** Project `kalshi-bot-fe982c`, an e2-micro VM, and systemd user
+   services for the bot and dashboard. The dashboard got a simple password (no auth
+   service). `DRY_RUN` was explained: `true` = log what it would trade, place nothing.
+9. **Public HTTPS dashboard.** Caddy + sslip.io at `https://136-108-227-134.sslip.io`.
+10. **Project placement.** The project briefly went under the "blindspot" org, then was
+    moved back out as a **standalone** project. Going without an org is fine.
+11. **`make status / stop-check / stop / start`.** `stop` refuses mid-trade and gives the
+    reason; `FORCE=1` overrides.
+12. **Secrets.** These are stored as plain chmod-600 files on the VM. The owner said "oof
+    not secure, we will change later" (e.g. Secret Manager). Still open.
+
+## Backtest (Dec 11)
+
+13. **Backtest engine.** Built in `risk-averse/backtest/` with the plan the owner approved:
+    - 4 sizing strategies, starting balances of $10, $100 and $1000, and premium sweeps;
+    - modelled exit failures, no look-ahead, and a chronological 60/20/20 split;
+    - the live bot itself is never touched.
+
+    The 180-day archive download was not finished. Reports were run on 69 days, on the
+    10 PM–8 AM hours only, and on 7 days. See 06-backtest.md.
+
+## Execution fixes and tiers (Dec 11)
+
+14. **Five-point review:**
+    - **Quote expiry.** 5 of 9 accepts failed `expired`. The fix: shorter competition
+      wait, retrying other quotes, and safer reading of the position after an accept.
+    - **Sell path.** IOC first, then RFQ for the remainder; positions are verified; tests
+      were added.
+    - The premium cap and fair-value logging.
+15. **Bet fraction tiers.** `BET_FRACTION_TIERS`: 100% below the threshold, 50% from it.
+    The owner asked whether, with the bot at $40 overnight, the next bet would be $20 so
+    they could withdraw in the morning: yes.
+16. **Premium tiers.** The cap was raised to 9¢ until the balance doubled, then 5¢.
+    - An extra $10 was deposited, so the start became **$22.60**, and both thresholds
+      moved to **$45.20**.
+    - Deployed without starting. The owner started it.
+17. **Dashboard "Change" baseline.** Reset to $22.60 via `logs-live/baseline.json`.
+
+## Dec 12–13
+
+18. **Night of Dec 11→12.**
+    - The new code went from $22.60 to $29.83 over 15 wins.
+    - At 9:29 AM a **false-alarm cash-out** on XRP lost most of the gain.
+    - Kalshi trade data proved the drop was real: XRP finished $0.0002 inside the strike.
+19. **`make start-scheduled`.** Systemd timers run the bot from 9 PM to 8 AM ET. The 8 AM
+    stop never forces. See 04-cloud.md.
+20. **Git.** Repo initialized and pushed to `github.com/Stevierajesh/kalshi-bot` (private).
+    Secrets and logs are left out by `.gitignore`.
+21. **Cash-out rules explained.** `EXIT_BELOW` was lowered from **90% to 80%**.
+22. **Pre-accept re-check.** Measured at about 40 ms, but it would not have saved the XRP
+    trade, because the drop happened during the maker's 5-second confirmation. The owner
+    decided it's **not needed**.
+23. **Premium cap:**
+    - The 9¢/5¢ settings were removed from `.env.live`, reverting to 3¢.
+    - Later, outside the chat, **the premium cap was removed from the code entirely**.
+      `MAX_COMBO_COST = 0.99` is now the only price limit. Tests were updated, and it was
+      deployed to the VM at 9:40 PM ET on Dec 12.
+24. **Night of Dec 12→13.** This was the first scheduled run:
+    - It went from $22.97 to $23.12.
+    - There were 18 wins and 1 false-alarm cash-out on NEAR (finished $0.0002 inside the
+      strike), sold at 74.9¢.
+25. **This documentation folder** was written on Dec 13.
+26. **Cash-out rule backtest** (Dec 13). It compared no emergency sell against more checks
+    in a row, over 70 days, replayed second by second from trade prints. The current rule
+    (80%, 2 checks) costs about 0.9% per bet against never selling. 15–20 checks recovers
+    most of that. It also found a real loss about every 37 bets. See 10-cashout-backtest.md.
+27. **New settings to match the $8,000 backtest run** (Dec 13):
+    - added `MAX_STAKE` to the bot (`config.py`, `bot.py`, dashboard, README, 3 new
+      tests; 28 tests pass);
+    - changed the laptop's `.env.live`: `EXIT_BELOW=0.50`, `EXIT_CONFIRM_CHECKS=10`,
+      `MAX_STAKE=100`; the 100% → 50% at $45.20 tiers are kept.
+
+    **Deployed to the VM** at 4:55 PM ET on Dec 13, while the bot was stopped between
+    scheduled runs. The 9 PM scheduled start loads it, so no restart was needed.
+    - Backup on the VM: `~/kalshi-bot-backup-20261213-maxstake/`.
+    - SHA-256 of all 7 files matched; 28 tests pass on the VM.
+
+    **Committed** on branch `max-stake-exit-settings` as commit `69d3ad8`, together with the
+    Dec 12 premium-cap removal. Merged into `main` and pushed to GitHub on Dec 13.
+
+## Dec 13, evening
+
+- **Dashboard live balance.** The dashboard showed $23.44 while the Kalshi app showed
+  $24.04: the bot reads its balance only at each entry, so a bet that had settled since
+  was missing. The dashboard now reads the live balance from Kalshi every 60s when no
+  bet is open. Committed as `b16a9a8` and pushed; deployed to the VM with only the
+  dashboard restarted, not the bot.
+
+## Dec 14
+
+- **Night of Dec 13→14:** first real loss. NEAR finished exactly on its strike;
+  the balance went $44.22 → $1.94. See 07-live-results.md.

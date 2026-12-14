@@ -1,0 +1,71 @@
+# Open items
+
+## Decisions waiting on the owner
+
+- **Cash-out rule.** Both live cash-outs were false alarms (see 07-live-results.md). The
+  options are:
+  - keep it at 80%;
+  - require more checks in a row (`EXIT_CONFIRM_CHECKS`, e.g. 5–10);
+  - lower it further;
+  - disable it (`EXIT_BELOW=0`).
+
+  **Backtested Dec 13** (10-cashout-backtest.md):
+  - no emergency sell was best or tied-best;
+  - the current 80% / 2 checks was about 0.9% per bet worse;
+  - 15–20 checks was close to no sell.
+
+  Before removing it, think about sizing. Real losses came about every 37 bets, and
+  without the sell each one loses the whole stake.
+- **Premium cap.** It's gone from the code; any quote up to 99¢ is accepted. Watch the
+  premiums in the log (`best_premium`, and fill price minus fair). If fills drift above
+  about 3–4¢, consider restoring a cap. The backtest says every cent of premium costs
+  about 0.7% of EV per bet.
+
+## Code and ops
+
+- **Minimum-edge check: built, not deployed, not committed** (Dec 13; see
+  10-cashout-backtest.md). It's off unless `WIN_RATE_BY_FAIR` is set. The owner decides
+  the `MIN_EDGE` level.
+- **Ruin risk with 100% stakes:** the compounded backtest from $23.44 fell below $5 within
+  7 nights in about half of the resampled paths. Consider staking less than 100% below
+  $45.20.
+
+- **Check the first night with the new settings (Dec 13→14).**
+  - The startup log should show `max stake per bet: $100.00`.
+  - Each `monitoring` line should say `exit below 50% (10 checks in a row)`.
+- **Laptop vs VM:** the VM has older copies of `Makefile`, `deploy/GOOGLE_CLOUD.md` and no
+  `.gitignore`. The VM doesn't use these files, so nothing breaks.
+
+- **Uncommitted schedule commands:** the scheduling (`Makefile`, `deploy/cloud_ctl.py`,
+  `GOOGLE_CLOUD.md`) is in the first commit. It is also on the VM, because
+  `start-scheduled` copied `cloud_ctl.py` there.
+- **Misleading cash-out log line:** it prints the quote's price at accept time, not the
+  real fill price (0.521 logged vs 0.749 actual on Dec 13). A fix would read
+  `/portfolio/fills` after a sale. Not done yet.
+- **Secrets on the VM** are plain chmod-600 files. Move them to Secret Manager or similar.
+- **Sizing:** the backtest shows a real loss about every second night at the live pace, and all-in sizing went bust in every compounded run. Consider a smaller stake per bet.
+- **Backtest download:** the 180-day archive is incomplete (about 77 days).
+  Resume with `make fetch DAYS=180`.
+- ~~Dashboard balance lags~~ **Fixed Dec 13:** the dashboard reads Kalshi's live balance
+  every 60s when no bet is open (commit `b16a9a8`, deployed).
+
+- **Deploys are manual** (`gcloud compute scp` + hash check + restart). The owner wants to move
+  to **GitHub Actions later, not yet**. Planned shape:
+  - Workload Identity Federation for auth (no key in GitHub).
+  - The VM becomes a git checkout; secrets stay on the VM only.
+  - Push to `main` → tests → `git pull` on the VM.
+  - Restart the dashboard right away. Let the bot pick up the code at the 9 PM scheduled
+    start, or restart it only at a safe moment (the `make stop` check).
+  - Work on branches and merge to `main` only what should go live.
+
+## Things to watch each morning
+
+1. Pull the logs (see 04-cloud.md) and check:
+   - executed / no-quote / cancelled / error counts;
+   - every `EXIT TRIGGER`;
+   - any `CASH-OUT INCOMPLETE`;
+   - any `ERROR`.
+2. For a cash-out, check the leg's result and Kalshi's trades for that minute, to see
+   whether it was a real loss or a false alarm.
+3. Check that the 8 AM stop logged "safe moment, stopping".
+4. The bet size halves once the balance reaches **$45.20**. That's the point to withdraw.

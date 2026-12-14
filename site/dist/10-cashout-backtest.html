@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Question: over the last 70 days, should the emergency cash-out be removed, or should it need more checks in a row before it sells?">
+  <title>Cash-out rule backtest (Dec 13) · risk-averse docs</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><a href="index.html"><span class="brand-mark">ra</span><span><strong>risk-averse</strong><small>project docs</small></span></a></div>
+      <button class="mobile-close" type="button" data-close-menu aria-label="Close navigation">×</button>
+      <div class="search-box">
+        <label for="doc-search">Search the docs</label>
+        <div class="search-input"><span>⌕</span><input id="doc-search" type="search" placeholder="Search chapters…" autocomplete="off"><kbd>/</kbd></div>
+        <div class="search-results" id="search-results" aria-live="polite"></div>
+      </div>
+      <nav class="doc-nav" aria-label="Documentation chapters"><div class="nav-group"><div class="nav-label">Start here</div><a class="nav-link" href="index.html" aria-current="false"><span class="nav-number">HOME</span><span>Documentation map</span></a><a class="nav-link" href="01-overview.html" aria-current="false"><span class="nav-number">01</span><span>Overview</span></a><a class="nav-link" href="02-timeline.html" aria-current="false"><span class="nav-number">02</span><span>Timeline</span></a></div><div class="nav-group"><div class="nav-label">Operate</div><a class="nav-link" href="03-configuration.html" aria-current="false"><span class="nav-number">03</span><span>Configuration</span></a><a class="nav-link" href="04-cloud.html" aria-current="false"><span class="nav-number">04</span><span>Cloud setup</span></a><a class="nav-link" href="05-execution-and-bugs.html" aria-current="false"><span class="nav-number">05</span><span>Execution &amp; bugs</span></a><a class="nav-link" href="08-kalshi-api-notes.html" aria-current="false"><span class="nav-number">08</span><span>Kalshi API notes</span></a><a class="nav-link" href="09-open-items.html" aria-current="false"><span class="nav-number">09</span><span>Open items</span></a></div><div class="nav-group"><div class="nav-label">Measure</div><a class="nav-link" href="06-backtest.html" aria-current="false"><span class="nav-number">06</span><span>Backtest</span></a><a class="nav-link" href="07-live-results.html" aria-current="false"><span class="nav-number">07</span><span>Live results</span></a><a class="nav-link active" href="10-cashout-backtest.html" aria-current="page"><span class="nav-number">10</span><span>Cash-out study</span></a><a class="nav-link" href="11-loss-study.html" aria-current="false"><span class="nav-number">11</span><span>Loss study</span></a></div></nav>
+      <div class="sidebar-footer"><span class="status-dot"></span>Static, local-first docs<br><span class="muted">Updated Dec 14, 2026</span></div>
+    </aside>
+    <div class="page-wrap">
+      <header class="topbar"><button class="menu-button" type="button" data-open-menu aria-label="Open navigation">☰ <span>Chapters</span></button><div class="crumb">risk-averse <span>/</span> Cash-out study</div><div class="source-link">source: documentation/10-cashout-backtest.md</div></header>
+      <main class="main-content">
+        <div class="reading-column">
+          <div class="eyebrow">10 <span>·</span> Measure</div>
+          <h1 class="page-title">Cash-out rule backtest (Dec 13)</h1>
+          <p class="page-summary">Question: over the last 70 days, should the emergency cash-out be removed, or should it need more checks in a row before it sells?</p>
+          
+          <div class="content-card"><article class="markdown-body"><h1 id="cash-out-rule-backtest-dec-13">Cash-out rule backtest (Dec 13)</h1>
+<p><strong>Question:</strong> over the last 70 days, should the emergency cash-out be removed, or should it need more checks in a row before it sells?</p>
+<p><strong>Answer:</strong> removing it or making it much stricter both beat the current rule (80%, 2 checks). Under the realistic sale-price model, <strong>no emergency sell</strong> comes out best. If false alarms keep selling at about 75¢, as both live ones did, every rule ends up within about ±0.2% of no sell, and the old 90% rule stays clearly worst. Under every sale-price model, the current rule costs money compared with never selling.</p>
+<h2 id="what-was-tested">What was tested</h2>
+<ul>
+<li><strong>Period:</strong> Oct 4 → Dec 13, 2026 (70 days).</li>
+<li><strong>Main run:</strong> the bot's nightly hours (entries 9 PM–8 AM ET). That's 3,004 windows and</li>
+</ul>
+<p>2,432 bets.</p>
+<ul>
+<li><strong>Check run:</strong> all hours. That's 6,641 windows and 5,288 bets.</li>
+<li><strong>Bot rules:</strong> the live bot's own code picks the legs (<code>MIN_PROB</code> 0.98).</li>
+<li><strong>Prices:</strong> combos are priced at fair + 1.35¢ (the live median is about 1.1¢). Quotes</li>
+</ul>
+<p>above the 99¢ ceiling are skipped, as live.</p>
+<ul>
+<li><strong>Validated against last night:</strong> the model plans 17 bets where the live bot placed 19.</li>
+</ul>
+<p>It reproduces the NEAR trigger at 3:59 AM on Dec 13.</p>
+<p><strong>How the cash-out is replayed:</strong></p>
+<ul>
+<li>The old backtest only had 1-minute candles, which can't tell "2 checks in a row" from</li>
+</ul>
+<p>"10 in a row". This study downloads Kalshi's public <strong>trade prints</strong> for the final minute of every leg that dipped (859 legs at night; 1,846 legs over all hours).</p>
+<ul>
+<li>It then replays the monitor <strong>once per second</strong>, from 8 s after entry to 2 s before</li>
+</ul>
+<p>close, as the bot does.</p>
+<ul>
+<li>A leg's value at each check is its last trade price on our side.</li>
+<li>On a trigger, the combo sells 3 s later (the maker's confirmation time), minus Kalshi's</li>
+</ul>
+<p>fee. Settlement uses the real market results.</p>
+<h2 id="results-nightly-hours-2432-bets">Results: nightly hours, 2,432 bets</h2>
+<p>"EV/bet" is the average profit per $1 staked. "Total" is the sum over all bets at $1 each. Multiply the total by 22.60 for a flat $22.60 stake. "Sold winners" are false alarms, and "Saved losers" are real losses that were cashed out.</p>
+<p><strong>Market-value sale price</strong> (the combo's leg prices at fill time, minus 2¢):</p>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Cash-outs</th><th>Sold winners</th><th>Saved losers</th><th>Full losses</th><th>EV/bet</th><th>Total ($1 bets)</th><th>At $22.60/bet</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td><strong>No emergency sell</strong></td><td>0</td><td>0</td><td>0</td><td>65</td><td><strong>+3.41%</strong></td><td><strong>+82.8</strong></td><td><strong>+$1,872</strong></td></tr><tr><td>80%, 2 checks (<strong>live now</strong>)</td><td>165</td><td>104</td><td>61</td><td>4</td><td>+2.50%</td><td>+60.7</td><td>+$1,372</td></tr><tr><td>80%, 5 checks</td><td>133</td><td>76</td><td>57</td><td>8</td><td>+2.65%</td><td>+64.3</td><td>+$1,454</td></tr><tr><td>80%, 10 checks</td><td>103</td><td>52</td><td>51</td><td>14</td><td>+2.73%</td><td>+66.5</td><td>+$1,503</td></tr><tr><td>80%, 15 checks</td><td>71</td><td>29</td><td>42</td><td>23</td><td>+3.14%</td><td>+76.3</td><td>+$1,724</td></tr><tr><td>80%, 20 checks</td><td>53</td><td>19</td><td>34</td><td>31</td><td>+3.23%</td><td>+78.5</td><td>+$1,773</td></tr><tr><td>90%, 2 checks (old)</td><td>283</td><td>219</td><td>64</td><td>1</td><td>+1.98%</td><td>+48.1</td><td>+$1,087</td></tr><tr><td>50%, 2 checks</td><td>92</td><td>35</td><td>57</td><td>8</td><td>+2.91%</td><td>+70.9</td><td>+$1,601</td></tr></tbody></table></div>
+<ul>
+<li>The current rule costs about <strong>0.9% per bet</strong>. That's about **$500 over 70 nights at</li>
+</ul>
+<p>$22.60 a bet, or about $7 a night**, which matches the roughly $7.25 lost on each of the two live false alarms.</p>
+<ul>
+<li>Each extra check closes part of the gap. At 20 checks the rule is within 0.2% of never</li>
+</ul>
+<p>selling.</p>
+<ul>
+<li>Both halves of the period show the same order: no sell +3.01% / +3.81%, current rule</li>
+</ul>
+<p>+2.31% / +2.69%.</p>
+<p><strong>Same rules under other sale-price assumptions</strong> (EV/bet):</p>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Market −0¢</th><th>Market −5¢</th><th><strong>Live-like mix</strong></th><th>Every sale at 75¢</th><th>Break-even sale price</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td>No emergency sell</td><td>+3.41%</td><td>+3.41%</td><td>+3.41%</td><td>+3.41%</td><td>n/a</td></tr><tr><td>80%, 2 checks (live now)</td><td>+2.64%</td><td>+2.28%</td><td>+3.32%</td><td>+4.17%</td><td>65¢</td></tr><tr><td>80%, 5 checks</td><td>+2.76%</td><td>+2.48%</td><td>+3.34%</td><td>+4.36%</td><td>59¢</td></tr><tr><td>80%, 10 checks</td><td>+2.81%</td><td>+2.62%</td><td>+3.25%</td><td>+4.44%</td><td>52¢</td></tr><tr><td>80%, 15 checks</td><td>+3.19%</td><td>+3.07%</td><td>+3.38%</td><td>+4.42%</td><td>43¢</td></tr><tr><td>80%, 20 checks</td><td>+3.26%</td><td>+3.18%</td><td>+3.44%</td><td>+4.28%</td><td>38¢</td></tr><tr><td>90%, 2 checks (old)</td><td>+2.23%</td><td>+1.60%</td><td>+2.30%</td><td>+2.93%</td><td>79¢</td></tr><tr><td>50%, 2 checks</td><td>+2.99%</td><td>+2.81%</td><td>+3.53%</td><td>+4.84%</td><td>40¢</td></tr></tbody></table></div>
+<ul>
+<li><strong>Live-like mix:</strong> a false alarm sells at 75¢ (both live ones did: 76.9¢ and 74.9¢),</li>
+</ul>
+<p>and a real loser sells at market value.</p>
+<ul>
+<li><strong>Every sale at 75¢</strong> is an upper bound. A combo whose leg is really failing won't fetch</li>
+</ul>
+<p>75¢.</p>
+<ul>
+<li><strong>Break-even:</strong> the average sale price at which the rule ties with never selling.</li>
+<li>Under the market-value model, real losers sold at about <strong>45¢</strong> on average and false</li>
+</ul>
+<p>alarms at about <strong>53¢</strong>.</p>
+<h2 id="check-run-all-hours-5288-bets-market-value-sale-price">Check run: all hours, 5,288 bets (market-value sale price)</h2>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Cash-outs</th><th>Sold winners</th><th>Saved losers</th><th>EV/bet</th><th>Live-like mix</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td>No emergency sell</td><td>0</td><td>0</td><td>0</td><td><strong>+3.06%</strong></td><td>+3.06%</td></tr><tr><td>80%, 2 checks (live now)</td><td>372</td><td>229</td><td>143</td><td>+2.38%</td><td>+3.10%</td></tr><tr><td>80%, 10 checks</td><td>223</td><td>102</td><td>121</td><td>+2.56%</td><td>+3.02%</td></tr><tr><td>80%, 20 checks</td><td>132</td><td>43</td><td>89</td><td>+2.91%</td><td>+3.07%</td></tr><tr><td>90%, 2 checks (old)</td><td>600</td><td>452</td><td>148</td><td>+2.01%</td><td>+2.21%</td></tr></tbody></table></div>
+<p>Same picture: under the market model, no sell is best and each extra check helps. Under the live-like mix, everything except 90% is within about 0.1%.</p>
+<h2 id="what-this-means">What this means</h2>
+<ol>
+<li>**The current rule (80%, 2 checks) is the worst of the realistic options except the</li>
+</ol>
+<p>old 90%.** Of its cash-outs, 63% sell a combo that would have won.</p>
+<ol>
+<li><strong>More checks helps steadily.</strong> 5 and 10 checks recover little; 15–20 checks recover</li>
+</ol>
+<p>most of the gap.</p>
+<ol>
+<li><strong>No emergency sell is best or tied-best in every realistic scenario.</strong> It only loses</li>
+</ol>
+<p>if cash-outs reliably fetch more than about 65¢ (current rule) or 38¢ (20 checks), and real losers probably don't.</p>
+<ol>
+<li><strong>The bigger risk is sizing, not the sell rule.</strong></li>
+<li>There were <strong>65 real losses in 2,432 night bets</strong> (97.3% win rate), roughly one every</li>
+</ol>
+<p>37 bets.</p>
+<ul>
+<li>At the live pace of 17–19 bets a night, that's **a real loss about every second</li>
+</ul>
+<p>night**. The live record of 33 out of 33 wins has been partly luck.</p>
+<ul>
+<li>With all-in sizing, a real loss without the emergency sell loses the **whole</li>
+</ul>
+<p>stake**. With the current rule it loses on average about 55% (sold at about 45¢).</p>
+<ul>
+<li>In the compounded simulation from $22.60 (100% stake, 50% from $45.20), **every rule</li>
+</ul>
+<p>ended below $1 within the 70 days** under the central sale model.</p>
+<ul>
+<li>Removing the emergency sell raises the average return per bet, but it makes each</li>
+</ul>
+<p>loss total. That's only reasonable with a smaller stake per bet.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Trade prints vs the bot's mid price:</strong> trade prints are a proxy for the bot's mid</li>
+</ul>
+<p>price, and they're a bit jumpier. The model fired once (HYPE, 7:59 AM, Dec 13) where the live bot didn't. This slightly overstates triggers for every rule, most of all for few checks.</p>
+<ul>
+<li><strong>Sale prices:</strong> Kalshi publishes no history of combo sale (RFQ) prices, which is why</li>
+</ul>
+<p>the result is shown under several sale models. There are only 2 live data points.</p>
+<ul>
+<li><strong>Premiums:</strong> the premium is fixed at 1.35¢. Real premiums vary with how long the combo</li>
+</ul>
+<p>is.</p>
+<ul>
+<li><strong>Settlement payouts</strong> are assumed to arrive within 5 minutes.</li>
+</ul>
+<h2 id="how-to-rerun">How to rerun</h2>
+<div class="code-wrap"><pre data-language="bash"><code>cd risk-averse/backtest
+venv/bin/python -B -m bt.exit_study --days 70 --hours 21-8   # nightly hours
+venv/bin/python -B -m bt.exit_study --days 70                # all hours</code></pre></div>
+<ul>
+<li><strong>Results:</strong> <code>out/exit-study/results_21_8.json</code> and <code>results_all.json</code>.</li>
+<li><strong>Trade cache:</strong> trade prints are cached in <code>data/kalshi.db</code> (table <code>exit_trades</code>), so</li>
+</ul>
+<p>reruns need no network.</p>
+<ul>
+<li><strong>Variants:</strong> edit <code>VARIANTS</code> at the top of <code>bt/exit_study.py</code> to try other thresholds</li>
+</ul>
+<p>or check counts.</p>
+<h2 id="follow-up-cutting-false-alarms-threshold-checks-grid-nightly-hours">Follow-up: cutting false alarms (threshold × checks grid, nightly hours)</h2>
+<p>Lowering the threshold <strong>and</strong> requiring more checks cuts false alarms far more than either change alone. The table uses the market-value sale price; "Mix" is the live-like mix. The current rule sold 104 winners.</p>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Cash-outs</th><th>Sold winners</th><th>Saved losers</th><th>EV/bet</th><th>Mix</th><th>Break-even sale</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td>No emergency sell</td><td>0</td><td>0</td><td>0</td><td>+3.41%</td><td>+3.41%</td><td>n/a</td></tr><tr><td>80%, 2 (live now)</td><td>165</td><td>104</td><td>61</td><td>+2.50%</td><td>+3.32%</td><td>65¢</td></tr><tr><td>70%, 5</td><td>100</td><td>46</td><td>54</td><td>+2.83%</td><td>+3.47%</td><td>48¢</td></tr><tr><td>60%, 5</td><td>84</td><td>32</td><td>52</td><td>+3.00%</td><td>+3.56%</td><td>40¢</td></tr><tr><td>60%, 10</td><td>63</td><td>19</td><td>44</td><td>+3.18%</td><td>+3.49%</td><td>32¢</td></tr><tr><td>50%, 10</td><td>52</td><td>12</td><td>40</td><td>+3.29%</td><td>+3.50%</td><td>24¢</td></tr><tr><td>50%, 20</td><td>28</td><td>3</td><td>25</td><td>+3.37%</td><td>+3.43%</td><td>11¢</td></tr><tr><td>40%, 20</td><td>21</td><td>1</td><td>20</td><td>+3.39%</td><td>+3.42%</td><td>5¢</td></tr></tbody></table></div>
+<p><strong>Both live false alarms replayed</strong> (the model reproduces both triggers to the second):</p>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>XRP, Dec 12, 9:29</th><th>NEAR, Dec 13, 3:59</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td></tr><tr><td>80%, 2</td><td>sells</td><td>sells</td></tr><tr><td>60%, 5</td><td>holds</td><td>sells</td></tr><tr><td>50%, 10</td><td><strong>holds</strong></td><td><strong>holds</strong></td></tr><tr><td>50%, 20</td><td>holds</td><td>holds</td></tr><tr><td>80%, 20</td><td>holds</td><td>holds</td></tr></tbody></table></div>
+<p><strong>Takeaways:</strong></p>
+<ul>
+<li><strong>50%, 10 checks</strong> cuts false alarms by about 90% (104 → 12), holds both live false</li>
+</ul>
+<p>alarms, and still cashes out 40 of the 65 real losers. It's within about 0.1% per bet of no sell.</p>
+<ul>
+<li>The stricter the rule, the more it acts as cheap insurance that rarely fires.</li>
+<li><strong>Not tested yet:</strong></li>
+<li>watching the underlying price against the strike instead of the Kalshi price;</li>
+<li>selling only part of the position;</li>
+<li>not entering legs whose underlying sits close to the strike at entry.</li>
+</ul>
+<h2 id="follow-up-100-start-70-nights-compounded">Follow-up: $100 start, 70 nights, compounded</h2>
+<ul>
+<li><strong>Sizing:</strong> the live rule: 100% of the balance below $45.20, 50% from $45.20. Starting at</li>
+</ul>
+<p>$100, that's half the balance per bet.</p>
+<ul>
+<li><strong>Cap per bet:</strong> each bet is capped in dollars, because uncapped compounding of 2,432</li>
+</ul>
+<p>bets runs into the trillions. Real combo quote size is unknown; live bets so far were about $25.</p>
+<ul>
+<li><strong>Night with the lowest balance:</strong> Oct 4.</li>
+<li><strong>Range:</strong> 1,000 resamples of the 70 nights.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Sale model</th><th>Cap</th><th>Final</th><th>Lowest balance</th><th>Real losses / cash-outs</th><th>Range (5% / median / 95%)</th><th>Chance of ending below $100</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td>50%, 10 checks</td><td>market</td><td>$50</td><td>$4,082</td><td>$57</td><td>65 / 52</td><td>$3,093 / $4,073 / $4,958</td><td>2%</td></tr><tr><td>50%, 10 checks</td><td>market</td><td>$100</td><td><strong>$8,007</strong></td><td>$55</td><td>65 / 52</td><td>$5,713 / $7,962 / $9,768</td><td>4%</td></tr><tr><td>50%, 10 checks</td><td>mix</td><td>$100</td><td>$8,534</td><td>$55</td><td>65 / 52</td><td>$6,355 / $8,503 / $10,359</td><td>3%</td></tr><tr><td>80%, 2 checks (live now)</td><td>market</td><td>$100</td><td>$5,918</td><td>$38</td><td>65 / 165</td><td>$4,435 / $6,090 / $7,527</td><td>2%</td></tr><tr><td>80%, 2 checks (live now)</td><td>mix</td><td>$100</td><td>$8,044</td><td>$48</td><td>65 / 165</td><td>$6,744 / $8,123 / $9,557</td><td>0%</td></tr><tr><td>Emergency sell off</td><td>market</td><td>$100</td><td>$8,232</td><td>$31</td><td>65 / 0</td><td>$0 / $8,234 / $10,144</td><td>8%</td></tr></tbody></table></div>
+<p><strong>Notes:</strong></p>
+<ul>
+<li><strong>What goes wrong:</strong> the bad paths are early real losses that push the balance below</li>
+</ul>
+<p>$45.20, where the bot goes back to staking 100%.</p>
+<ul>
+<li><strong>Volume:</strong> the model averages about 35 bets a night. The live bot placed 17–19 a</li>
+</ul>
+<p>night on Dec 11–13. If that lower pace holds, the totals are roughly halved.</p>
+<h2 id="follow-up-100-start-with-no-stake-cap-the-bot-as-it-is">Follow-up: $100 start with no stake cap (the bot as it is)</h2>
+<p>The bot has no maximum stake: it always stakes 50% of the balance once it's $45.20 or more. On an RFQ, a maker quotes the full size or doesn't quote at all. This run assumes makers fill bets up to some size L and send no quote above it, so the bot skips that window. L is unknown; live fills so far were about $25–30.</p>
+<div class="table-wrap"><table><thead><tr><th>Largest bet makers fill</th><th>50%, 10 checks: final</th><th>Last bet placed</th><th>80%, 2 checks (live now): final</th><th>Last bet placed</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td>$50</td><td>$104</td><td>night 0</td><td>$101</td><td>night 1</td></tr><tr><td>$100</td><td>$209</td><td>night 1</td><td>$204</td><td>night 7</td></tr><tr><td>$250</td><td>$510</td><td>night 2</td><td>$511</td><td>night 8</td></tr><tr><td>$500</td><td>$1,009</td><td>night 3</td><td>$1,022</td><td>night 8</td></tr><tr><td>$1,000</td><td>$2,005</td><td>night 4</td><td>$2,010</td><td>night 9</td></tr></tbody></table></div>
+<p><strong>Takeaways:</strong></p>
+<ul>
+<li><strong>Without a cap, the bot stalls at about twice the makers' limit.</strong> Once half the balance</li>
+</ul>
+<p>is more than makers will fill, every window gets no quote, so it stops betting for the rest of the 70 nights. The money is safe, but nothing more is earned.</p>
+<ul>
+<li><strong>With a cap,</strong> the same rule kept betting all 70 nights: about $8,000 at a $100 cap (see</li>
+</ul>
+<p>the previous section).</p>
+<ul>
+<li><strong>Speed:</strong> with unlimited fills, the model's stake passes $1,000 by night 4 (50%, 10</li>
+</ul>
+<p>checks) or night 9 (80%, 2 checks). Live growth has been much slower: +$0.47 on Dec 12→13.</p>
+<h2 id="follow-up-which-hours-work-best-new-settings-all-hours-70-days">Follow-up: which hours work best (new settings, all hours, 70 days)</h2>
+<ul>
+<li><strong>Settings:</strong> 50% / 10 checks; sale price at market value.</li>
+<li><strong>Method:</strong> each hour (ET entry time) was split into the first and second 35 days, to</li>
+</ul>
+<p>check whether the pattern holds.</p>
+<div class="table-wrap"><table><thead><tr><th>Hours (ET)</th><th>Bets</th><th>Real losses</th><th>EV/bet</th><th>1st half</th><th>2nd half</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td><strong>9 PM–8 AM (the schedule now)</strong></td><td>2,432</td><td>65 (2.7%)</td><td><strong>+3.29%</strong></td><td>+2.82%</td><td>+3.76%</td></tr><tr><td>8 AM–9 PM</td><td>2,856</td><td>85 (3.0%)</td><td>+2.59%</td><td>+2.93%</td><td>+2.25%</td></tr><tr><td>9 PM–6 AM</td><td>1,979</td><td>47 (2.4%)</td><td>+3.59%</td><td>+2.89%</td><td>+4.32%</td></tr><tr><td>6 AM–9 AM</td><td>677</td><td>27 (4.0%)</td><td>+1.83%</td><td>+2.96%</td><td>+0.70%</td></tr><tr><td>9 AM–6 PM</td><td>1,952</td><td>51 (2.6%)</td><td>+2.88%</td><td>+3.02%</td><td>+2.74%</td></tr><tr><td>6 PM–9 PM</td><td>680</td><td>25 (3.7%)</td><td>+2.05%</td><td>+2.32%</td><td>+1.79%</td></tr><tr><td>All hours</td><td>5,288</td><td>150 (2.8%)</td><td>+2.91%</td><td></td><td></td></tr></tbody></table></div>
+<p><strong>Takeaways:</strong></p>
+<ul>
+<li><strong>Every block of hours was profitable in both halves.</strong></li>
+<li><strong>No single hour is reliably best or worst.</strong> The ranking flips between halves: for</li>
+</ul>
+<p>example, 7 AM was +4.78% then −0.97%, and 11 PM was +0.43% then +4.56%. Each hour has only about 110 bets per half, and one real loss moves it by about 0.9%.</p>
+<ul>
+<li><strong>The current 9 PM–8 AM window is fine,</strong> and 9 PM–6 AM did best in the recent half.</li>
+</ul>
+<p>The night vs day difference (+3.29% vs +2.59%) isn't statistically clear: the loss rates were 2.7% vs 3.0%.</p>
+<ul>
+<li><strong>6–9 AM and 6–9 PM were the weakest blocks</strong> in both halves, but only on about 340</li>
+</ul>
+<p>bets each, so this is a hint, not a finding.</p>
+<ul>
+<li><strong>Running all day</strong> roughly doubles the number of bets. Daytime (9 AM–6 PM) held about</li>
+</ul>
+<p>+2.7–3.0% in both halves. With the $100 cap, total profit scales with the number of bets, so more hours means more money, if daytime makers quote like night-time ones. That's untested live.</p>
+<h2 id="correction-what-to-expect-live-dec-13">Correction: what to expect live (Dec 13)</h2>
+<p>The backtest's +3.29% per bet assumes makers quote <strong>every</strong> combo at fair + 1.35¢.</p>
+<p><strong>Where the backtest's edge comes from:</strong></p>
+<ul>
+<li>Most of its edge comes from long, low-fair combos. With fair value below 0.93 (45% of</li>
+</ul>
+<p>combos), they really win <strong>96.7%</strong> of the time.</p>
+<ul>
+<li>Live, makers price those near 98¢, and with no premium cap the bot accepts up to 99¢. At</li>
+</ul>
+<p>those prices they're break-even or worse.</p>
+<p><strong>Calibrated against the 35 live fills (Dec 11–13):</strong></p>
+<ul>
+<li>Real win rate for combos at those fair values (from 70 days): 98.3%.</li>
+<li>Profit on a win, at the prices the bot actually paid: 1.79%.</li>
+<li>Losses with 50% / 10 checks: about 62% get cashed out at about 45¢, so the average loss</li>
+</ul>
+<p>is about 72% of the stake.</p>
+<ul>
+<li><strong>Expected profit is about +0.5% per bet, not +3.3%.</strong></li>
+</ul>
+<p><strong>At a $23.44 stake and about 19 bets a night:</strong></p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Value</th></tr></thead><tbody><tr><td>---</td><td>---</td></tr><tr><td>Average night</td><td>about <strong>+$2.40</strong></td></tr><tr><td>Night with no real loss (~72% of nights)</td><td>about +$8</td></tr><tr><td>Night with one real loss (~25% of nights)</td><td>about −$10</td></tr></tbody></table></div>
+<p>So the $100 → $8,000 figure is far too optimistic for the live market as it is now.</p>
+<p><strong>To watch:</strong> fills on low-fair combos (fair below 0.95) at 97.5¢ or more lose money on average. A minimum-edge check in the bot (compare the quote with the real win rate for its fair value) would avoid them. That's not built.</p>
+<h2 id="minimum-edge-check-built-and-backtested-not-deployed-dec-13">Minimum-edge check: built and backtested, not deployed (Dec 13)</h2>
+<p><strong>What it does:</strong></p>
+<ul>
+<li><strong>Settings:</strong> <code>WIN_RATE_BY_FAIR</code> maps a combo's fair price to its real win rate.</li>
+</ul>
+<p><code>MIN_EDGE</code> is the least expected profit per bet to accept.</p>
+<ul>
+<li><strong>Rule:</strong> a quote is taken only if <code>win_rate / (cost + fee) − 1 ≥ MIN_EDGE</code>. This</li>
+</ul>
+<p>lowers the price ceiling below 99¢ combo by combo.</p>
+<ul>
+<li><strong>Default:</strong> off. With <code>WIN_RATE_BY_FAIR</code> empty, nothing changes.</li>
+<li><strong>Code:</strong> <code>bot.py</code> (<code>expected_win_rate</code>, <code>edge_max_cost</code>, <code>buy_combo</code>), <code>config.py</code>,</li>
+</ul>
+<p>dashboard, README, and 6 new tests (34 pass).</p>
+<ul>
+<li><strong>Win table:</strong> from 70 days, all hours, made non-decreasing. The top bucket is capped at</li>
+</ul>
+<p>99.9%: <code>0:0.9584,0.90:0.9707,0.92:0.9719,0.94:0.9748,0.96:0.9818,0.97:0.985,0.98:0.9919,0.99:0.999</code></p>
+<p><strong>Backtest (<code>bt/edge_study.py</code>):</strong></p>
+<ul>
+<li>70 nights, 9 PM–8 AM, with 50% / 10 check exits.</li>
+<li>Maker prices: fair + k × (1 − fair), with k drawn from the 95 live quotes.</li>
+<li>The table is learned on the first 60% of the period and tested on the last 40%.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Bets (70 nights)</th><th>Real losses</th><th>EV/bet, all</th><th>EV/bet, held-out test</th><th>$/night at a fixed $23.44</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td>No check (now)</td><td>1,865</td><td>50</td><td>+1.31%</td><td>+1.70%</td><td>+$8.19</td></tr><tr><td>Min edge 0%</td><td>1,064</td><td>32</td><td>+2.37%</td><td>+3.05%</td><td>+$8.44</td></tr><tr><td>Min edge 0.5%</td><td>816</td><td>25</td><td>+3.05%</td><td>+4.04%</td><td>+$8.34</td></tr><tr><td>Min edge 1%</td><td>648</td><td>19</td><td>+3.84%</td><td>+5.25%</td><td>+$8.34</td></tr><tr><td>Min edge 2%</td><td>428</td><td>10</td><td>+6.13%</td><td>+6.24%</td><td>+$8.79</td></tr></tbody></table></div>
+<p>At a fixed stake, the check earns <strong>about the same per night with far fewer bets and losses</strong>. The gain is in risk.</p>
+<p><strong>Compounded from $23.44</strong> (100% stake, then 50% from $45.20, $100 cap; 2,000 resamples of the nights):</p>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Chance of falling below $5 within 7 nights</th><th>Within 30 nights</th><th>Median after 30 nights</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td><td>---</td></tr><tr><td>No check (now)</td><td><strong>52%</strong></td><td><strong>62%</strong></td><td>$0</td></tr><tr><td>Min edge 0%</td><td>44%</td><td>50%</td><td>$1</td></tr><tr><td>Min edge 0.5%</td><td>39%</td><td>45%</td><td>$403</td></tr><tr><td>Min edge 1%</td><td>31%</td><td>36%</td><td>$644</td></tr><tr><td>Min edge 2%</td><td>17%</td><td>19%</td><td>$849</td></tr></tbody></table></div>
+<p><strong>Against the 35 real live fills (Dec 11–13):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Min edge</th><th>Fills that would have passed</th><th>Their expected profit per bet</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td></tr><tr><td>None (all fills)</td><td>35</td><td>+0.14%</td></tr><tr><td>0%</td><td>18</td><td>+0.76%</td></tr><tr><td>0.5%</td><td>8</td><td>+1.40%</td></tr><tr><td>1%</td><td>3</td><td>+2.52%</td></tr><tr><td>2%</td><td>1</td><td>+4.56%</td></tr></tbody></table></div>
+<p><strong>Takeaways:</strong></p>
+<ul>
+<li><strong>The live bets so far have been about break-even in expectation</strong> (+0.14% per bet).</li>
+<li><strong>Makers' live prices leave little edge.</strong> A strict check would make the bot bet rarely:</li>
+</ul>
+<p>at 2%, about 1 bet in 2 nights.</p>
+<ul>
+<li><strong>The bigger risk is the 100% stake below $45.20.</strong> Even with the check, ruin odds stay</li>
+</ul>
+<p>high. A smaller stake fraction is the direct fix.</p></article></div>
+          <nav class="page-turns" aria-label="Chapter navigation">
+      <a class="turn previous" href="07-live-results.html"><span>Previous</span><strong>Live results</strong></a>
+      <a class="turn next" href="11-loss-study.html"><span>Next</span><strong>Loss study</strong></a>
+    </nav>
+        </div>
+        <aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><a class="toc-link level-2" href="#what-was-tested">What was tested</a><a class="toc-link level-2" href="#results-nightly-hours-2432-bets">Results: nightly hours, 2,432 bets</a><a class="toc-link level-2" href="#check-run-all-hours-5288-bets-market-value-sale-price">Check run: all hours, 5,288 bets (market-value sale price)</a><a class="toc-link level-2" href="#what-this-means">What this means</a><a class="toc-link level-2" href="#limits">Limits</a><a class="toc-link level-2" href="#how-to-rerun">How to rerun</a><a class="toc-link level-2" href="#follow-up-cutting-false-alarms-threshold-checks-grid-nightly-hours">Follow-up: cutting false alarms (threshold × checks grid, nightly hours)</a><a class="toc-link level-2" href="#follow-up-100-start-70-nights-compounded">Follow-up: $100 start, 70 nights, compounded</a><a class="toc-link level-2" href="#follow-up-100-start-with-no-stake-cap-the-bot-as-it-is">Follow-up: $100 start with no stake cap (the bot as it is)</a><a class="toc-link level-2" href="#follow-up-which-hours-work-best-new-settings-all-hours-70-days">Follow-up: which hours work best (new settings, all hours, 70 days)</a><a class="toc-link level-2" href="#correction-what-to-expect-live-dec-13">Correction: what to expect live (Dec 13)</a><a class="toc-link level-2" href="#minimum-edge-check-built-and-backtested-not-deployed-dec-13">Minimum-edge check: built and backtested, not deployed (Dec 13)</a></aside>
+      </main>
+    </div>
+  </div>
+  <div class="scrim" data-close-menu></div>
+  <script>window.DOCS = [{"file": "README.md", "href": "index.html", "title": "risk-averse: project documentation", "nav_title": "Documentation map", "group": "Start here", "text": "risk-averse: project documentation These notes record what was built, decided, fixed and learned while working on the Kalshi 15-minute combo bot with Claude Code Dec 2026 . Read them before changing the bot or the cloud setup. File What's in it --- --- 01-overview.md 01-overview.md What the bot does, the strategy, how the folders are laid out 02-timeline.md 02-timeline.md What was done, in order, and the decisions made along the way 03-configuration.md 03-configuration.md Live settings now, and the history of every settings change 04-cloud.md 04-cloud.md Google Cloud VM, dashboard, HTTPS, make commands, nightly schedule 05-execution-and-bugs.md 05-execution-and-bugs.md How buying and cash-outs work, and every bug found and fixed 06-backtest.md 06-backtest.md The historical backtest engine and what it found 07-live-results.md 07-live-results.md Every live run, night by night, including the cash-outs 08-kalshi-api-notes.md 08-kalshi-api-notes.md Kalshi API behaviour learned the hard way 09-open-items.md 09-open-items.md Known issues, to-dos and things to watch 10-cashout-backtest.md 10-cashout-backtest.md 70-day backtest: no emergency sell vs more confirmation checks 11-loss-study.md 11-loss-study.md What causes losses: shaky legs, entry price, leg count Dec 14 Ground rules for working on this project - Never stop or restart the live bot or dashboard without asking the owner first. That applies on the laptop and on the cloud VM. Use make stop , which refuses to stop mid-trade, never pkill . - Never commit or paste secrets. That means the .env files, .pem keys and the dashboar", "headings": ["Ground rules for working on this project", "Where things are"]}, {"file": "01-overview.md", "href": "01-overview.html", "title": "Overview", "nav_title": "Overview", "group": "Start here", "text": "Overview The strategy Kalshi lists 15-minute crypto markets, such as \"Will BTC be above $X at 9:15?\". With about a minute left, many of them are priced at 98–99.9%: the price is far enough from the strike that the outcome is nearly certain. Every 15 minutes the bot does the following: 1. At :14, :29, :44 and :59, second 00 one minute before each window closes , it scans 21 series. These are 15-minute crypto BTC, ETH, SOL, XRP, DOGE, BNB, HYPE, NEAR, ZEC, … , metals, oil, gas and FX. Many of them have no open market at a given time. 2. It keeps every leg whose likelier side is at least 98% MIN PROB . The price used is the mid between bid and ask, or the bid if nobody is selling. 3. If 2 or more legs qualify, it builds a combo a parlay: all legs must win in the collection KXMVESPORTSMULTIGAMEEXTENDED-R , and buys combo YES by RFQ : it asks market makers for quotes and accepts the cheapest acceptable one. If only one leg qualifies, it places a normal order on that leg. 4. It stakes the whole balance, or 50% once the balance is $45.20 or more, and never more than MAX STAKE $100 on one bet. 5. It watches every leg each second until 2 seconds before close. If any leg reads below EXIT BELOW on EXIT CONFIRM CHECKS checks in a row, it sells the whole combo at any price emergency cash-out . The settings are 50% and 10 checks they were 80% and 2 until Dec 13 . 6. Otherwise the combo settles at $1 per contract when every leg wins. Fair price = the product of the legs' prices. A 7-leg combo of 99% legs is worth about 93¢. Makers usually quote above fair; the difference is the \"premium\".", "headings": ["The strategy", "Why it can lose", "Code layout: kalshi-bot/"]}, {"file": "02-timeline.md", "href": "02-timeline.html", "title": "Timeline", "nav_title": "Timeline", "group": "Start here", "text": "Timeline Each step records what was asked, what was done, and any decision made. Getting started Dec 9–10 1. Malware check. The kalshi-bot folder was reviewed and nothing malicious was found. 2. \"Master prompt\" comparison. A pasted spec was compared against the code to see what was implemented. On request, the prompt itself was not acted on. 3. Setup on Linux. Covered the venv, .env , what KALSHI PRIVATE KEY PATH is the RSA key file Kalshi gives you with the API key ID , and the command to run continuously. 4. Dashboard. Built a web UI, modelled on the tinkerings/lancome project, showing status, balance, trades, the open position and a live log. Then: - health-check requests were taken out of the log, because they were clogging it; - Flask was added to the requirements. 5. Incidents on the demo account: - A 504 RPC error from Kalshi, which was transient. - An accidental Ctrl+Z suspended the bot mid-trade. The balance went from 100 to 0.27 on demo. - The laptop was checked so it doesn't sleep when plugged in. 6. First overnight emergency cash-out failed. The sell RFQ was rejected with expired . The cause: Kalshi allows only one open RFQ per market, and the buy RFQ was still open. Fix: close the buy RFQ before the sell RFQ, and retry. 7. Real money: $10 start. The live API key was swapped in, and .env.live was created with its own LOG DIR=logs-live . Cloud Dec 10–11 8. Google Cloud. Project kalshi-bot-fe982c , an e2-micro VM, and systemd user services for the bot and dashboard. The dashboard got a simple password no auth service . DRY RUN was explained: true = log what it wou", "headings": ["Getting started (Dec 9–10)", "Cloud (Dec 10–11)", "Backtest (Dec 11)", "Execution fixes and tiers (Dec 11)", "Dec 12–13", "Dec 13, evening", "Dec 14"]}, {"file": "03-configuration.md", "href": "03-configuration.html", "title": "Configuration", "nav_title": "Configuration", "group": "Operate", "text": "Configuration Live settings now .env.live , laptop and VM identical; deployed Dec 13, 4:55 PM ET Backup of the previous file: kalshi-bot/.env.live.before-maxstake-20261213 . The other values come from the defaults in config.py : Setting Value Meaning --- --- --- Entry :14/:29/:44/:59 at second 00 One minute before each 15-minute close SELECT PRICE BASIS mid How a leg's chance is measured when choosing legs MAX COMBO COST 0.99 hard-coded The only price limit : any quote up to 99¢ is accepted. There is no premium cap any more. MAX COMBO DISCOUNT 1.0 off Option to reject suspiciously cheap quotes QUOTE WAIT SECONDS 8 Longest wait for quotes QUOTE COMPETE SECONDS 0.3 After the first acceptable quote, the wait for cheaper ones ACCEPT ATTEMPTS 3 Retries on an expired accept, trying the next-cheapest quote EXIT PRICE BASIS mid How a leg is priced while monitoring EXIT CONFIRM CHECKS 2 live: 10 Checks in a row below EXIT BELOW needed to sell MAX STAKE 0 = no cap live: 100 Most dollars staked on one bet, applied after the tiers. New on Dec 13. MONITOR INTERVAL 1.0s Time between monitor checks MONITOR STOP BEFORE CLOSE 2s Stops watching this long before close EXIT LIMIT PRICE 0.01 Cash-out sells at any price SINGLE LEG FALLBACK on Uses a normal order when only 1 leg qualifies STOP BELOW BALANCE 0 off Option to halt below a balance Tiers use the syntax THRESHOLD:VALUE ,THRESHOLD:VALUE… . The highest threshold reached wins. A bad value makes the bot refuse to start. History of settings changes When Change Why --- --- --- Dec 10 Live start: $10, BET FRACTION=1.0 , MIN PROB=0.98 , EXIT B", "headings": ["Live settings now (.env.live, laptop and VM identical; deployed Dec 13, 4:55 PM ET)", "History of settings changes", "Notes on the premium cap"]}, {"file": "04-cloud.md", "href": "04-cloud.html", "title": "Cloud setup", "nav_title": "Cloud setup", "group": "Operate", "text": "Cloud setup Google Cloud Item Value --- --- Project kalshi-bot-fe982c , standalone, with its own billing no organization VM kalshi-bot , e2-micro, us-east1-b , Debian 12 Static IP 136.108.227.134 kalshi-bot-ip Firewall kalshi-https : tcp 80 and 443, applies to VMs tagged kalshi-https Bot folder on VM ~/kalshi-bot laptop copy is the source; deployed by copying files Live logs on VM ~/kalshi-bot/logs-live/ status.json , events.jsonl , cycles.csv , baseline.json Services systemd user services, with linger enabled - kalshi-bot : runs bot.py with ENV FILE=.env.live , Restart=on-failure . - A clean stop via make stop , the schedule, or a deliberate bot exit stays stopped. - While the schedule is on, it does not start at boot it's disabled . - kalshi-dashboard : runs dashboard.py --no-browser , Restart=always . - kalshi-sched-start.timer / kalshi-sched-stop.timer : the nightly schedule below . Dashboard - Address: https://136-108-227-134.sslip.io . Caddy Debian package 2.6.2 gets the HTTPS certificate and proxies to 127.0.0.1:8601 . - Login: basic auth, any username. The password is in ~/kalshi-bot/.env.dashboard DASHBOARD PASSWORD . dashboard.py refuses to listen on a public host without a password. - \"Change\" card: measured from logs-live/baseline.json \"balance\": 22.6, \"since\": \"2026-12-12T01:52:35Z\" . - Balance: every 60s the dashboard reads Kalshi's live balance GET only, with the key from the bot's env file and shows it when it's newer than the bot's reading. While a bet is open it shows the bot's figure, because Kalshi's cash then leaves out the stake. DASHBOARD BALANCE SECO", "headings": ["Google Cloud", "Services (systemd user services, with linger enabled)", "Dashboard", "Make commands (run from kalshi-bot/ on the laptop)", "Nightly schedule", "Pulling logs", "Deploying code", "Security to-do"]}, {"file": "05-execution-and-bugs.md", "href": "05-execution-and-bugs.html", "title": "Execution logic and bugs", "nav_title": "Execution & bugs", "group": "Operate", "text": "Execution logic and bugs Buying a combo buy combo 1. Create the combo market for the chosen legs, then create an RFQ for stake dollars. 2. Log each quote once, with its age. A quote is acceptable if its cost is between max 0.01, fair − MAX COMBO DISCOUNT and MAX COMBO COST 0.99 . 3. After the first acceptable quote, wait QUOTE COMPETE SECONDS 0.3s for cheaper ones. 4. Accept the cheapest one with accepted side=\"no\" . On Kalshi, accepting \"no\" is how you buy combo YES ; accepting \"yes\" sells YES confirmed on demo . 5. If the accept fails with expired , quote timed out , not found or 404, re-read the quotes and try the next-cheapest, up to ACCEPT ATTEMPTS 3 . Any other error closes the RFQ and raises. 6. After accepting: - the maker has about 3s to confirm, and execution takes about 1s; - read the quote and the position, with retries and tolerating errors; - delete the RFQ; - if the position turned out to be NO wrong side , stop the bot. 7. Possible results: executed , no acceptable quote with best quote and best premium , cancelled the maker didn't confirm; position 0 , quotes expired , no position . Typical timing Dec 12 : - scan 0.5s; - plan 0.3s; - create combo + RFQ 0.9s; - quote competition 0.4s; - accept → filled 5.2s; - about 7.4s of the 60s window in total . Monitoring and cash-out monitor , cash out , rfq sell - Watching: every second, read all legs in one get markets call about 40 ms and price each leg on its side mid . A leg below EXIT BELOW on EXIT CONFIRM CHECKS 2 checks in a row triggers a cash-out. A check with no data neither counts nor resets. - Cash-out: fi", "headings": ["Buying a combo (buycombo)", "Monitoring and cash-out (monitor, cashout, rfqsell)", "Bugs found and fixed", "Known reporting issue (not fixed)"]}, {"file": "08-kalshi-api-notes.md", "href": "08-kalshi-api-notes.html", "title": "Kalshi API notes", "nav_title": "Kalshi API notes", "group": "Operate", "text": "Kalshi API notes Hosts: - prod: https://api.elections.kalshi.com/trade-api/v2 - demo: https://demo-api.kalshi.co/trade-api/v2 Requests are signed with RSA key ID + private key . RFQs and quotes combos - Only one open RFQ per market. Creating another, for example a sell RFQ while the buy RFQ is still open, fails. replace existing gives the expired error. - Accepting: - accepted side=\"no\" buys combo YES; - accepted side=\"yes\" sells YES, i.e. you end up NO. - After an accept: the maker has about 3s to confirm , and execution takes about 1s. A maker can cancel instead; the bot sees status cancelled and holds nothing. - Quote statuses: open, accepted, confirmed, executed, cancelled. - Quote expiry: there is no expiry field, only created ts and updated ts . Quotes older than about 1s often fail to accept, with expired or quote timed out . - Price fields: - the quote's yes bid dollars at accept time can differ from the actual fill price; - check /portfolio/fills fields yes price dollars , count fp , fee cost . Markets and data - 15-minute series: KXBTC15M , KXETH15M , KXXRP15M , … Market tickers look like KXXRP15M-26DEC120930-30 . - Settlement: floor strike is the strike and expiration value the final value, and the result is yes or no . - Public trade history: GET /markets/trades?ticker=…&min ts=…&max ts=…&limit=1000&cursor=… needs no authentication. It is useful for proving what really happened second by second. - Candles: - batch: /markets/candlesticks?market tickers=… ; - before the archive cutoff Oct 11 : /historical/markets/ ticker /candlesticks , one market at a time, and h", "headings": ["RFQs and quotes (combos)", "Markets and data"]}, {"file": "09-open-items.md", "href": "09-open-items.html", "title": "Open items", "nav_title": "Open items", "group": "Operate", "text": "Open items Decisions waiting on the owner - Cash-out rule. Both live cash-outs were false alarms see 07-live-results.md . The options are: - keep it at 80%; - require more checks in a row EXIT CONFIRM CHECKS , e.g. 5–10 ; - lower it further; - disable it EXIT BELOW=0 . Backtested Dec 13 10-cashout-backtest.md : - no emergency sell was best or tied-best; - the current 80% / 2 checks was about 0.9% per bet worse; - 15–20 checks was close to no sell. Before removing it, think about sizing. Real losses came about every 37 bets, and without the sell each one loses the whole stake. - Premium cap. It's gone from the code; any quote up to 99¢ is accepted. Watch the premiums in the log best premium , and fill price minus fair . If fills drift above about 3–4¢, consider restoring a cap. The backtest says every cent of premium costs about 0.7% of EV per bet. Code and ops - Minimum-edge check: built, not deployed, not committed Dec 13; see 10-cashout-backtest.md . It's off unless WIN RATE BY FAIR is set. The owner decides the MIN EDGE level. - Ruin risk with 100% stakes: the compounded backtest from $23.44 fell below $5 within 7 nights in about half of the resampled paths. Consider staking less than 100% below $45.20. - Check the first night with the new settings Dec 13→14 . - The startup log should show max stake per bet: $100.00 . - Each monitoring line should say exit below 50% 10 checks in a row . - Laptop vs VM: the VM has older copies of Makefile , deploy/GOOGLE CLOUD.md and no .gitignore . The VM doesn't use these files, so nothing breaks. - Uncommitted schedule commands: the sc", "headings": ["Decisions waiting on the owner", "Code and ops", "Things to watch each morning"]}, {"file": "06-backtest.md", "href": "06-backtest.html", "title": "Backtest", "nav_title": "Backtest", "group": "Measure", "text": "Backtest Folder: risk-averse/backtest/ . See its README for commands. How it works - Data: Kalshi markets and 1-minute candles are fetched into SQLite WAL mode . - Fetching uses adaptive pacing on HTTP 429. - Data before the archive cutoff Oct 11 comes from /historical/markets and the per-market /historical/markets/ ticker /candlesticks endpoint. The batch candle endpoint returns nothing for Jun–Sep. - Bot logic: bt/botlink.py imports the bot's own functions leg selection, tiers, stake without loading .env and without writing bytecode. The backtest therefore uses the same rules as the live bot. - No look-ahead: - decisions use only the candle data available at the entry minute; - the data is split chronologically 60/20/20 train/validate/test . - Execution models: - premium over fair; - chance a quote is available; - exit mode full, partial or failed cash-out ; - trigger basis estimate or close ; - single-leg fills; - delay. - Sizing strategies: original all-in , percent , cap , cap protect , tiered . - Survival: day-block bootstrap. Ruin = the stake is below $1 and nothing is locked. Commands Reports - out/report.html : 69 days, 5 strategies - out/night-22-08/report.html : 10 PM–8 AM ET only - out/report-7day.html : last 7 days Findings Oct 4–Dec 11, 6,459 windows - Legs at 98% or more won 99.77% of the time, against 99.43% implied by price. - Combos won 97.55% against 93.76% implied. Legs fail together less than independence predicts: 2 or more legs failed together 10 times, against 14.7 expected. - Expected value per bet at a +1.35¢ premium: −1.08% with modelled cash-outs", "headings": ["How it works", "Commands", "Reports", "Findings (Oct 4–Dec 11, 6,459 windows)", "Cash-out rule study (Dec 13)", "Status"]}, {"file": "07-live-results.md", "href": "07-live-results.html", "title": "Live results (real money, cloud VM)", "nav_title": "Live results", "group": "Measure", "text": "Live results real money, cloud VM All times are ET unless marked UTC. The raw logs are in risk-averse/cloud-logs/ . Summary of every cloud run Run ET Results Balance Notes --- --- --- --- Dec 10, 11:41–11:48 AM none $10.00 Setup and restart Dec 10, 11:48 AM–1:44 PM 1 executed, 7 no quote $10.00 → $10.34 Dec 10, 9:03 PM → Dec 11, 10:26 AM 3 executed, 45 no quote, 5 errors $10.34 → $12.80 The errors were expired accepts, which led to the quote-expiry fix +$10 deposited $22.60 New baseline Dec 11, 8:46 PM → Dec 12, 9:42 AM 16 executed, 34 no quote, 1 cancelled $22.60 → $29.83 → $22.97 XRP false-alarm cash-out Dec 12, 9:47 PM → Dec 13, 8:00 AM 19 executed, 21 no quote, 1 cancelled $22.97 → $23.12 then $23.44 after the last settlement First scheduled run; NEAR false-alarm cash-out Every combo held to settlement has won so far. Both losses came from cash-outs on combos that would have won. Night of Dec 11→12: XRP false alarm - 9:29:00: bought a 6-leg combo BTC yes, XRP no, BNB yes, HYPE yes, NEAR yes, ZEC no : 30.21 contracts at 98.6¢ = $29.83, against a fair value of 97.1%. - 9:29:02–07: while the maker confirmed, XRP NO slid from 99.4% to about 92%. The fill landed after the leg had already dropped. - 9:29:15–16: XRP NO read 80.5% twice. Under the 90% rule, the bot sold. - The first maker cancelled. - The second bought 29.21 at 76.9¢ and 1 at 82.9¢ Kalshi fills , so about $22.92 came back after fees. - The drop was real, not a glitch. Kalshi trades show thousands of contracts at 58–88% low of 58% at 9:29:18 , and a recovery to 96% by 9:29:30. - Result: XRP finished at $0.7855 a", "headings": ["Summary of every cloud run", "Night of Dec 11→12: XRP false alarm", "Night of Dec 12→13: first scheduled run, NEAR false alarm", "Pattern so far", "Night of Dec 13→14 (Sunday night): first real loss"]}, {"file": "10-cashout-backtest.md", "href": "10-cashout-backtest.html", "title": "Cash-out rule backtest (Dec 13)", "nav_title": "Cash-out study", "group": "Measure", "text": "Cash-out rule backtest Dec 13 Question: over the last 70 days, should the emergency cash-out be removed, or should it need more checks in a row before it sells? Answer: removing it or making it much stricter both beat the current rule 80%, 2 checks . Under the realistic sale-price model, no emergency sell comes out best. If false alarms keep selling at about 75¢, as both live ones did, every rule ends up within about ±0.2% of no sell, and the old 90% rule stays clearly worst. Under every sale-price model, the current rule costs money compared with never selling. What was tested - Period: Oct 4 → Dec 13, 2026 70 days . - Main run: the bot's nightly hours entries 9 PM–8 AM ET . That's 3,004 windows and 2,432 bets. - Check run: all hours. That's 6,641 windows and 5,288 bets. - Bot rules: the live bot's own code picks the legs MIN PROB 0.98 . - Prices: combos are priced at fair + 1.35¢ the live median is about 1.1¢ . Quotes above the 99¢ ceiling are skipped, as live. - Validated against last night: the model plans 17 bets where the live bot placed 19. It reproduces the NEAR trigger at 3:59 AM on Dec 13. How the cash-out is replayed: - The old backtest only had 1-minute candles, which can't tell \"2 checks in a row\" from \"10 in a row\". This study downloads Kalshi's public trade prints for the final minute of every leg that dipped 859 legs at night; 1,846 legs over all hours . - It then replays the monitor once per second , from 8 s after entry to 2 s before close, as the bot does. - A leg's value at each check is its last trade price on our side. - On a trigger, the combo sells 3", "headings": ["What was tested", "Results: nightly hours, 2,432 bets", "Check run: all hours, 5,288 bets (market-value sale price)", "What this means", "Limits", "How to rerun", "Follow-up: cutting false alarms (threshold × checks grid, nightly hours)", "Follow-up: $100 start, 70 nights, compounded", "Follow-up: $100 start with no stake cap (the bot as it is)", "Follow-up: which hours work best (new settings, all hours, 70 days)", "Correction: what to expect live (Dec 13)", "Minimum-edge check: built and backtested, not deployed (Dec 13)"]}, {"file": "11-loss-study.md", "href": "11-loss-study.html", "title": "What causes losses? (leg-level study, Dec 14)", "nav_title": "Loss study", "group": "Measure", "text": "What causes losses? leg-level study, Dec 14 Code: backtest/bt/loss study.py . Run it with python -m bt.loss study --out out/loss study . Full numbers are in backtest/out/loss study/results.json . Data: 108 days, 10,129 windows, 10,071 combos and 96,699 legs. - Legs are chosen with the bot's own functions. - Each leg is measured only from what was knowable at entry: the 1-minute candles for the 5 minutes before :14:00. - Rules were checked separately on the first 60% of days and the last 40% split on Oct 31 . Baseline: legs fail 0.21% of the time. Combos lose 1.9% of the time, which is 1 loss every 44 bets 1 in 36 in the recent 40% . What predicts a losing leg Signal known at entry Legs Fail rate Share of all losses --- --- --- --- Stayed ≥ 98% for the whole minute before entry 60% 0.05% 15% Dipped below 98% in that minute 40% 0.3–0.9% 85% Dipped below 90% in that minute 14% 0.6–0.9% 47% Entry chance 98–99% 13% 1.0% 63% Entry chance ≥ 99.9% 33% 0.00% 0% Metals / energy / FX weekday markets 31% 0.34–0.37% 50% Crypto 69% 0.15% 50% Spread 1–3¢ at entry 3% 0.60% 9% Other findings: - Hour of day, weekday and volume barely matter. Night hours are not safer. - 72% of losing legs had a warning sign: entry below 99%, or a dip below 90% in the minute before entry. - Combos with 10 or more legs lose 2.3–3.6% of the time , against 0.7–1.5% for 2–9 legs. That's mostly because 10+ legs means weekday commodity and FX legs are included. - Last night's NEAR leg traded at 54–75% in the minute before entry. Every \"shaky leg\" rule would have dropped it. Rules tested EV is per bet at fair + 1.35", "headings": ["What predicts a losing leg", "Rules tested", "Takeaways"]}]; window.CURRENT_DOC = "10-cashout-backtest.md";</script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
