@@ -63,9 +63,10 @@
   2. `make shadow-snapshots-on` (applies at the bot's next start);
   3. after the bot has restarted on the new code, `make release-bot`. While the hold is on,
      deploys never restart the bot.
-- **Sizing settings on the VM:** the owner chose 25% / no tiers / `MAX_STAKE` 10 /
-  `STOP_BELOW_BALANCE` 8. Only the laptop's `.env.live` has them. Apply them on the VM, or say
-  to leave them.
+- **Filter is OFF since Dec 14, 11:38 PM** (`MIN_PROB=0.98`, `SHAKY_BELOW=0`, 25% stakes, $10
+  cap, stop below $8), at the owner's request "for tonight". Decide in the morning whether to
+  restore `MIN_PROB=0.99` / `SHAKY_BELOW=0.98`. The backup is
+  `~/env.live.before-filteroff-20261214` on the VM. A settings change needs a bot restart.
 
 ## Code and ops
 

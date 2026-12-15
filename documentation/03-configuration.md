@@ -24,10 +24,24 @@ SHAKY_EXEMPT_ABOVE=0.999
 
 `MIN_PROB` is **0.99** since Dec 14 (it was 0.98).
 
-**Laptop and VM differ since the night of Dec 14→15.** The laptop's `.env.live` now has the
-sizing the owner chose: `BET_FRACTION=0.25`, no `BET_FRACTION_TIERS`, `MAX_STAKE=10` and
-`STOP_BELOW_BALANCE=8` (backup `.env.live.before-sizing-20261214`). The VM, which is what
-trades, still runs the block above. It's waiting on the owner (09-open-items.md).
+**Changed Dec 14, 11:38 PM ET (owner's request, "filter off for tonight").** On the VM and
+the laptop:
+
+```
+MIN_PROB=0.98            # the $44-night legs (was 0.99)
+SHAKY_BELOW=0            # shaky-leg filter OFF (was 0.98)
+BET_FRACTION=0.25        # 25% of the balance per bet (was 100% below $45.20)
+# BET_FRACTION_TIERS     removed
+MAX_STAKE=10             # (was 100)
+STOP_BELOW_BALANCE=8     # bot stops itself below $8 (was off)
+```
+
+- Exits (50%, 10 checks) and `DRY_RUN=false` are unchanged.
+- **Backups:** `~/env.live.before-filteroff-20261214` on the VM; `.env.live.before-sizing-20261214`
+  on the laptop.
+- **Restart:** the bot was restarted at a safe moment and is running the new code (`d46a8e9`).
+- **Expected risk** (11-loss-study.md): a loss on about 37% of nights. At 25% stakes, each loss
+  costs about a quarter of the balance.
 
 Backup of the previous file: `kalshi-bot/.env.live.before-maxstake-20261213`.
 

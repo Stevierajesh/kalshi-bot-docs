@@ -216,3 +216,12 @@ Each step records what was asked, what was done, and any decision made.
   growth without its risk. The loosest still-filtered setting with similar upside,
   `MIN_PROB=0.98` and `SHAKY_BELOW=0.90`, also has a loss on about 1 night in 5. Nothing was
   changed.
+- **Filter off for the night** (owner, 11:38 PM ET):
+  - **Settings, on the VM and the laptop:** `MIN_PROB=0.98`, `SHAKY_BELOW=0`,
+    `BET_FRACTION=0.25`, no tiers, `MAX_STAKE=10`, `STOP_BELOW_BALANCE=8`. Backup on the VM:
+    `~/env.live.before-filteroff-20261214`.
+  - **Restart:** the bot was stopped at a safe moment (next entry 5 min away) and started on
+    `d46a8e9`. Startup log: `min_prob=0.98 bet_fraction=0.25`, max stake $10, no shaky
+    filter, balance $12.06.
+  - The deploy hold flag is still set.
+
