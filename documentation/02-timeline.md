@@ -162,5 +162,3 @@ Each step records what was asked, what was done, and any decision made.
 - **Cutoff sweep** (`backtest/bt/filter_sweep.py`): 97% beats 98% (16% more bets, same
   losses); looser cutoffs don't hold up in recent data. Median day about +3.7% at 97%,
   with a loss about once a month. See 11-loss-study.md.
-- **Explainer video** (`risk-averse/tutorial/`, Remotion, 2:09): the algorithm and each
-  night's changes.
