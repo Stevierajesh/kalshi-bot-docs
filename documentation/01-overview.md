@@ -48,6 +48,10 @@ about 93¢. Makers usually quote above fair; the difference is the "premium".
   all-in sizing eventually ends unable to bet, even though each bet wins about 97.5% of
   the time.
 
+- **Paying the spread.** Makers price a combo at about the product of the legs' **ask**
+  prices, not at the mid-price fair the bot computes. On weekday combos with 11+ legs, that
+  difference is about 6¢. At those prices, the old strategy had no edge (12-five-studies.md).
+
 ## Code layout: `kalshi-bot/`
 
 | File | Role |

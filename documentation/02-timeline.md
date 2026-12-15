@@ -162,3 +162,18 @@ Each step records what was asked, what was done, and any decision made.
 - **Cutoff sweep** (`backtest/bt/filter_sweep.py`): 97% beats 98% (16% more bets, same
   losses); looser cutoffs don't hold up in recent data. Median day about +3.7% at 97%,
   with a loss about once a month. See 11-loss-study.md.
+- **Five historical studies** (`backtest/bt/studies.py`, 12-five-studies.md), using 1-minute
+  Coinbase prices and every live quote from the VM journal:
+  - **Strike distance:** losing crypto legs were a median 7.5 bp (1.2σ) from the strike,
+    against 22 bp (2.9σ) for winners. None lost at 50 bp or more.
+  - **Time of day:** crypto legs fail half as often at night, but weekday vs weekend matters
+    more for combos. With the filter on, there's no night/day difference.
+  - **Volatility:** high recent volatility goes with *fewer* failures, because the price
+    already includes it. No volatility rule helps.
+  - **Combos vs singles:** singles at their ask have no edge (about 0% per bet). The filtered
+    combo is the only setup with a positive Kelly fraction.
+  - **Execution economics:** makers price combos at the product of the legs' asks (+0.2¢),
+    not at mid + 1.35¢. At real prices, the old strategy made −0.2% per bet. The live rule
+    makes about +1.4% on about 7 bets a day; the 97% cutoff makes about +1.5% on 8.6 a day.
+  - Fetching fresh VM logs was blocked in this session. The live data runs to Dec 14,
+    10:30 AM ET.

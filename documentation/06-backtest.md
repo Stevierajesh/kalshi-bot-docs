@@ -73,6 +73,19 @@ compares legs that lost with legs that won, over 108 days and 96,699 legs.
 
 Full results are in 11-loss-study.md.
 
+## Five studies (Dec 14)
+
+`bt/studies.py` runs five studies over the same 108 days. Results are in 12-five-studies.md.
+- **New data:** `bt/fetch_spot.py` downloads 1-minute Coinbase candles for the 9 crypto
+  assets into `data/spot.db`. `bt/live_econ.py` turns the VM journal into one record per
+  window, with every quote, the fill and the leg results.
+- **New price model:** a combo costs the product of the legs' historical asks plus a residual
+  drawn from live quotes, with a 94.3% fill rate. **The old "fair (mid) + 1.35¢" assumption
+  is too optimistic.** Live makers charged +3.05¢ over mid (median) but only +0.19¢ over the
+  ask product.
+- **Main result:** at real prices, the unfiltered strategy loses about 0.2% per bet. The live
+  rule C makes about +1.4% per bet on about 7 bets a day.
+
 ## Status
 
 The 180-day archive download stopped part-way, with about 77 days complete. It can be

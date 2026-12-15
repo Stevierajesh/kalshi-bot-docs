@@ -36,6 +36,18 @@
   - **They drifted on Dec 13→14** (a weekday night): median about 5¢, up to 8.6¢, compared
     with about 1¢ on weekend nights.
 
+- **Five studies (Dec 14, 12-five-studies.md): what they mean for decisions.**
+  - **Keep the shaky-leg filter.** Without it, the strategy has no edge at real prices
+    (−0.2% per bet).
+  - The `SHAKY_BELOW=0.97` proposal holds up at real prices too: about +12.6% of a stake per
+    day, against +9.2% at 98%.
+  - **Don't raise `MAX_COMBO_COST` above 99¢** to get more fills.
+  - **No need for distance, volatility or time-of-day rules.**
+  - The backtest's old "mid + 1.35¢" price assumption overstates EV. Use the ask-product
+    model (`bt/studies.py`) for future studies.
+- **Bot log improvement (optional):** log the product of the legs' asks next to `fair`. That's
+  the price makers actually charge, so the logged "premium" would mean something.
+
 ## Code and ops
 
 - **Minimum-edge check: built, not deployed, not committed** (Dec 13; see

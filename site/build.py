@@ -25,6 +25,7 @@ DOC_ORDER = [
     ("07-live-results.md", "Measure", "Live results"),
     ("10-cashout-backtest.md", "Measure", "Cash-out study"),
     ("11-loss-study.md", "Measure", "Loss study"),
+    ("12-five-studies.md", "Measure", "Five studies"),
 ]
 
 

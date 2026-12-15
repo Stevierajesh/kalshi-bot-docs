@@ -28,6 +28,9 @@ Full numbers are in `backtest/out/loss_study/results.json`.
 
 **Other findings:**
 - **Hour of day, weekday and volume barely matter.** Night hours are not safer.
+  *Corrected Dec 14 (12-five-studies.md):* crypto legs alone fail half as often at night
+  (0.10% vs 0.20%), and weekday combos lose twice as often as weekend ones. With the live
+  filter on, night and day are the same.
 - **72% of losing legs** had a warning sign: entry below 99%, or a dip below 90% in the
   minute before entry.
 - **Combos with 10 or more legs lose 2.3–3.6% of the time**, against 0.7–1.5% for 2–9
