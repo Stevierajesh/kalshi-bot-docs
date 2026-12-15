@@ -177,3 +177,13 @@ Each step records what was asked, what was done, and any decision made.
     makes about +1.4% on about 7 bets a day; the 97% cutoff makes about +1.5% on 8.6 a day.
   - Fetching fresh VM logs was blocked in this session. The live data runs to Dec 14,
     10:30 AM ET.
+- **Robustness studies** (13-robustness.md):
+  - **Look-ahead audit:** clean on all 5 tests. For example, the candle stamped at close
+    equals the final minute's trade volume in 1,794 of 1,794 markets.
+  - **Uncertainty:** live rule +1.38% per bet (95% interval +0.94% to +1.83%); old strategy
+    −0.17% (−0.61% to +0.27%). Legs fail together 5× more than independence predicts.
+  - **Survival:** from $12 at today's 100% sizing, about 21% ruin within 90 days in the base
+    case and 40% with everything adverse. At 25% stakes, about 0%.
+  - **Prospective test:** the pricing model was frozen and committed
+    (`backtest/prospective/model-frozen-20261214.json`). It needs about 300 new windows from
+    the VM journal.

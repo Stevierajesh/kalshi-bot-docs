@@ -24,17 +24,18 @@ PLAN = re.compile(r"^plan: COMBO \S+ x(\d+) legs, fair ([\d.]+) \| stake \$([\d.
 QUOTE = re.compile(r"^\s+(?:quote \S+|ignoring quote) at ([\d.]+) \((acceptable|outside)")
 RESULT = re.compile(r"^result: (\{.*\})")
 EXIT = re.compile(r"^exit: (\{.*\})")
+SHAKY = re.compile(r"^\s+shaky\s+(\S+)\s+(YES|NO)\s+chance ([\d.]+), but ([\d.]+) within")
 
 
 def parse(path):
-    wins, cur, legs = [], None, []
+    wins, cur, legs, shaky = [], None, [], []
     for line in open(path, errors="replace"):
         m = TS.search(line)
         if not m:
             continue
         ts, msg = m.groups()
         if msg.startswith("scanned "):
-            legs, cur = [], None
+            legs, cur, shaky = [], None, []
             continue
         g = LEG.match(msg)
         if g:
@@ -42,10 +43,15 @@ def parse(path):
             legs.append({"ticker": t, "side": side.lower(), "p": float(p),
                          "ask": None if ask.startswith("none") else float(ask)})
             continue
+        g = SHAKY.match(msg)
+        if g:  # shaky-leg filter (from Dec 14): the leg is not in the combo
+            legs = [l for l in legs if l["ticker"] != g.group(1)]
+            shaky.append({"ticker": g.group(1), "side": g.group(2).lower(), "p": float(g.group(3)), "low": float(g.group(4))})
+            continue
         g = PLAN.match(msg)
         if g:
             cur = {"ts": ts, "n_legs": int(g.group(1)), "fair": float(g.group(2)), "stake": float(g.group(3)),
-                   "balance": float(g.group(4)), "legs": legs, "quotes": [], "status": None, "exit": None}
+                   "balance": float(g.group(4)), "legs": legs, "shaky": shaky, "quotes": [], "status": None, "exit": None}
             wins.append(cur)
             continue
         if cur is None:

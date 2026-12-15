@@ -18,6 +18,7 @@ bot or the cloud setup.
 | [10-cashout-backtest.md](10-cashout-backtest.md) | 70-day backtest: no emergency sell vs more confirmation checks |
 | [11-loss-study.md](11-loss-study.md) | What causes losses: shaky legs, entry price, leg count (Dec 14) |
 | [12-five-studies.md](12-five-studies.md) | Strike distance, time of day, volatility, combos vs singles, execution economics (Dec 14) |
+| [13-robustness.md](13-robustness.md) | Look-ahead audit, uncertainty, bankroll survival, prospective pricing test (Dec 14) |
 
 ## Ground rules for working on this project
 

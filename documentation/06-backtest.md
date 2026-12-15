@@ -44,6 +44,9 @@ python -m bt.run --days 69 --hours 22-8 --tz America/New_York --out out/night-22
 - **Legs at 98% or more won 99.77%** of the time, against 99.43% implied by price.
 - **Combos won 97.55%** against 93.76% implied. Legs fail together *less* than
   independence predicts: 2 or more legs failed together 10 times, against 14.7 expected.
+  *Corrected Dec 14 (13-robustness.md):* that comparison used the legs' prices as their
+  failure chances. With real failure rates, legs fail together about 5× **more** than
+  independence predicts (13 vs 2.4).
 - **Expected value per bet at a +1.35¢ premium:** −1.08% with modelled cash-outs, but
   **+3.01% held to settlement**.
 - **About 88% of cash-out triggers were on combos that would have won.** The cash-out
@@ -85,6 +88,16 @@ Full results are in 11-loss-study.md.
   ask product.
 - **Main result:** at real prices, the unfiltered strategy loses about 0.2% per bet. The live
   rule C makes about +1.4% per bet on about 7 bets a day.
+
+## Robustness (Dec 14)
+
+Results are in 13-robustness.md.
+- `bt/audit.py`: look-ahead audit. Candles are end-labelled, and the entry data holds nothing
+  from after entry.
+- `bt/robustness.py`: bootstrap over days, live quotes and fill rate, plus bankroll survival
+  paths under adverse scenarios.
+- `bt/prospective.py`: frozen pricing model (`prospective/model-frozen-20261214.json`) and
+  out-of-sample checks on new journal data.
 
 ## Status
 

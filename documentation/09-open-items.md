@@ -48,6 +48,15 @@
 - **Bot log improvement (optional):** log the product of the legs' asks next to `fair`. That's
   the price makers actually charge, so the logged "premium" would mean something.
 
+- **Sizing at a small balance (13-robustness.md).** From $12.06 at 100% stakes, there's about
+  a 21% chance of losing everything within 90 days, even if the model is right (40% under
+  adverse conditions). At `BET_FRACTION=0.25` it's about 0%, with a lower median. Owner's
+  decision; nothing changed.
+- **Run the prospective pricing check** after about a week of nightly runs (about 300
+  windows). Pull the VM journal first, then run
+  `python -m bt.prospective check <journal> prospective/model-frozen-20261214.json`.
+  If T1 or T2 fails, the +1.4% per bet edge is in question.
+
 ## Code and ops
 
 - **Minimum-edge check: built, not deployed, not committed** (Dec 13; see
