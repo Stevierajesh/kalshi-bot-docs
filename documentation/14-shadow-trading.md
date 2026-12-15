@@ -6,10 +6,15 @@ risking more money.
   Your laptop can stay off.
 - Each experiment has its own dashboard tab, plus one tab that compares them all.
 
-**Status:** built and tested on branch `shadow-trading`
-([PR #2](https://github.com/Stevierajesh/kalshi-bot/pull/2), draft). **Not merged, not
-deployed, nothing on the VM changed.** It's waiting for owner approval at each step of the
-staged activation below.
+**Status (Dec 14, 11:35 PM ET):** merged and deployed on the owner's go-ahead.
+- **PRs:** [#2](https://github.com/Stevierajesh/kalshi-bot/pull/2) and
+  [#3](https://github.com/Stevierajesh/kalshi-bot/pull/3), which fixed the tests to ignore the
+  VM's dashboard password. The first deploy rolled back on that, and nothing restarted.
+- **VM:** at `d46a8e9`. `make hold-bot` was set first, so **the bot was not restarted**: it
+  keeps running the old code until its next start (the 9 PM timer).
+- **Dashboard:** restarted with the new tabs.
+- **Still to do:** steps 2–3 (`make shadow-start`, `make shadow-snapshots-on`), then
+  `make release-bot` after the bot has restarted on the new code.
 
 ## Safety: why a shadow strategy can't trade
 

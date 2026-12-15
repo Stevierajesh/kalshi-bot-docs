@@ -207,3 +207,12 @@ Each step records what was asked, what was done, and any decision made.
   - **Fixture cross-checks:** the control matched rule C in 651/651 windows; z matched within
     5e-5.
   - **Status:** not merged, not deployed. Staged activation waits for the owner.
+- **Merged and deployed** (11:35 PM ET):
+  - `make hold-bot` was set first; PRs #2 and #3 were merged. The first deploy rolled back
+    because the dashboard tests hit the VM's password; nothing restarted.
+  - The VM is at `d46a8e9`. The bot was **not** restarted (still on old code until its next
+    start), the dashboard was restarted, and the shadow worker is installed but not started.
+- **"Recreate the $44 night?"** (11-loss-study.md): no shaky-leg setting gives that night's
+  growth without its risk. The loosest still-filtered setting with similar upside,
+  `MIN_PROB=0.98` and `SHAKY_BELOW=0.90`, also has a loss on about 1 night in 5. Nothing was
+  changed.

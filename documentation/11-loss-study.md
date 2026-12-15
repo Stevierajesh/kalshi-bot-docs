@@ -209,3 +209,40 @@ takes most of the balance, so a month's result depends mostly on when that loss 
 
 **Recommendation:** `SHAKY_BELOW=0.97`, everything else unchanged. Offered to the owner;
 not applied yet.
+
+## Can the $44 night be recreated with a looser filter? (Dec 14, late)
+
+**The $44 night (Dec 13→14) ran with:**
+- `MIN_PROB=0.98`, no shaky-leg filter;
+- 100% stakes below $45.20 (50% above), `MAX_STAKE=100`;
+- cash-out at 50% on 10 checks.
+
+It made 31 bets and went $23.44 → $44.22, before the NEAR loss took it to $1.94.
+
+**Every setting across 108 nights** (9 PM–8 AM, real-price model from 12-five-studies.md,
+100% stakes, 200 resamples of the quote draws):
+
+| `MIN_PROB`, `SHAKY_BELOW` | Bets / night | Nights with a loss | Nights +50% or more | EV / bet |
+|---|---|---|---|---|
+| 0.98, off (the $44 night) | 24 | 37% | 39% | +0.2% |
+| 0.98, 0.80 | 20 | 30% | 28% | +0.3% |
+| 0.98, 0.90 | 16 | 19% | 18% | +0.65% |
+| 0.98, 0.95 | 11 | 13% | 4% | +0.6% |
+| 0.98, 0.97 | 7 | 4% | 0.3% | +1.1% |
+| 0.99, off | 12 | 8% | 1% | +1.1% |
+| 0.99, 0.90 | 8 | 4% | 0.1% | +1.3% |
+| 0.99, 0.98 (live) | 3 | 0.9% | 0% | +1.3% |
+
+**What it shows:**
+- **The growth and the losses come from the same legs.** The $44 night was a good draw from a
+  setup that loses on about 2 nights in 5. At 100% stakes, a week without a loss night
+  happens about 4% of the time.
+- **The loosest filter that still gives $44-like nights** is `MIN_PROB=0.98` with
+  `SHAKY_BELOW=0.90` (and `SHAKY_EXEMPT_ABOVE=0.999`). That's about 16 bets a night and a
+  +50% night about 1 time in 5. But about 1 night in 5 also has a loss.
+- **`MIN_PROB=0.99` is what limits growth.** Its combos are quoted near $1, so few quotes come
+  in at or under 99¢.
+- **Stake size changes the outcome more than the filter does.** At 25% stakes, a loss costs a
+  quarter of the balance.
+- **Not applied.** The safe way to try 0.98 / 90% is a new shadow experiment
+  (14-shadow-trading.md).
