@@ -24,6 +24,11 @@ SHAKY_EXEMPT_ABOVE=0.999
 
 `MIN_PROB` is **0.99** since Dec 14 (it was 0.98).
 
+**Laptop and VM differ since the night of Dec 14→15.** The laptop's `.env.live` now has the
+sizing the owner chose: `BET_FRACTION=0.25`, no `BET_FRACTION_TIERS`, `MAX_STAKE=10` and
+`STOP_BELOW_BALANCE=8` (backup `.env.live.before-sizing-20261214`). The VM, which is what
+trades, still runs the block above. It's waiting on the owner (09-open-items.md).
+
 Backup of the previous file: `kalshi-bot/.env.live.before-maxstake-20261213`.
 
 The other values come from the defaults in `config.py`:

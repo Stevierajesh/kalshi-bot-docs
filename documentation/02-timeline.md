@@ -187,3 +187,23 @@ Each step records what was asked, what was done, and any decision made.
   - **Prospective test:** the pricing model was frozen and committed
     (`backtest/prospective/model-frozen-20261214.json`). It needs about 300 new windows from
     the VM journal.
+
+## Dec 14–15 (night)
+
+- **Sizing decision** (owner, from the 13-robustness.md simulations):
+  - `BET_FRACTION` 1.0 → **0.25**;
+  - `BET_FRACTION_TIERS` removed;
+  - `MAX_STAKE` 100 → **10**;
+  - `STOP_BELOW_BALANCE` **8**;
+  - `DRY_RUN` left to the owner (false).
+
+  Applied to the **laptop's** `.env.live` only (backup `.env.live.before-sizing-20261214`).
+  **The VM's `.env.live` was not changed:** SSH to the VM was blocked, and the shadow-trading
+  brief that followed says not to modify `.env.live`. Owner to confirm.
+- **Shadow trading framework built** (14-shadow-trading.md):
+  - **What:** a read-only experiment worker, five frozen experiments, independent $12.06
+    portfolios, dashboard tabs and mobile fixes.
+  - **Where:** branch `shadow-trading`, draft PR #2. 93 tests pass.
+  - **Fixture cross-checks:** the control matched rule C in 651/651 windows; z matched within
+    5e-5.
+  - **Status:** not merged, not deployed. Staged activation waits for the owner.

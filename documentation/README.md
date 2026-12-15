@@ -19,6 +19,7 @@ bot or the cloud setup.
 | [11-loss-study.md](11-loss-study.md) | What causes losses: shaky legs, entry price, leg count (Dec 14) |
 | [12-five-studies.md](12-five-studies.md) | Strike distance, time of day, volatility, combos vs singles, execution economics (Dec 14) |
 | [13-robustness.md](13-robustness.md) | Look-ahead audit, uncertainty, bankroll survival, prospective pricing test (Dec 14) |
+| [14-shadow-trading.md](14-shadow-trading.md) | Cloud shadow experiments: architecture, safety, dashboards, deployment (Dec 15) |
 
 ## Ground rules for working on this project
 
@@ -36,6 +37,7 @@ bot or the cloud setup.
 ```
 risk-averse/         git: github.com/Stevierajesh/kalshi-bot-docs (docs, backtest code, site)
   kalshi-bot/        the bot + dashboard, its own repo (github.com/Stevierajesh/kalshi-bot, private)
+  kalshi-bot-shadow/ git worktree of kalshi-bot on branch shadow-trading (PR #2, not merged)
   backtest/          historical backtest engine (data and reports are not in git)
   cloud-logs/        journal dumps from the cloud VM, one file per pull (not in git)
   documentation/     these notes (the source of the site)

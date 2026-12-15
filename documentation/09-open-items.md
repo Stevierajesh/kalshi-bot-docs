@@ -57,6 +57,16 @@
   `python -m bt.prospective check <journal> prospective/model-frozen-20261214.json`.
   If T1 or T2 fails, the +1.4% per bet edge is in question.
 
+- **Shadow trading: approve the staged deployment** (14-shadow-trading.md, PR #2):
+  1. merge while the bot is stopped, or after `make hold-bot`;
+  2. `make shadow-start`;
+  3. `make shadow-snapshots-on` (applies at the bot's next start).
+
+  Nothing is deployed yet.
+- **Sizing settings on the VM:** the owner chose 25% / no tiers / `MAX_STAKE` 10 /
+  `STOP_BELOW_BALANCE` 8. Only the laptop's `.env.live` has them. Apply them on the VM, or say
+  to leave them.
+
 ## Code and ops
 
 - **Minimum-edge check: built, not deployed, not committed** (Dec 13; see

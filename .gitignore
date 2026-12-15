@@ -1,5 +1,6 @@
 # Secrets and live runtime files
 kalshi-bot/
+kalshi-bot-shadow/
 kalshi-bot/.env*
 !kalshi-bot/.env.example
 !kalshi-bot/.env.dashboard.example

@@ -27,6 +27,7 @@ DOC_ORDER = [
     ("11-loss-study.md", "Measure", "Loss study"),
     ("12-five-studies.md", "Measure", "Five studies"),
     ("13-robustness.md", "Measure", "Robustness"),
+    ("14-shadow-trading.md", "Operate", "Shadow trading"),
 ]
 
 
