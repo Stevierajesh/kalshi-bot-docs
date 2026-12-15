@@ -146,3 +146,63 @@ legs than the backtest did.
 - PR #1 merged; the deploy (`e6da36c`) restarted only the dashboard.
 - `.env.live` on the VM and the laptop got `MIN_PROB=0.99`, `SHAKY_BELOW=0.98` and
   `SHAKY_EXEMPT_ABOVE=0.999`.
+
+## First afternoon live, and a looser cutoff (Dec 14 evening)
+
+**What happened live** (bot started early, at 1:02 PM ET, filter on):
+- 34 entry windows to 2:29 AM: **3 bets, all won, +$0.32**. Every other window got quotes
+  of 99.3¢–100¢, above the 99¢ limit, so the bot walked away.
+- The filter dropped 1–8 legs per window (104 in all). The safe short combos that remain
+  are priced by market makers at 2–6¢ above the bot's fair, far above the 1.35¢ the
+  backtest assumes. Fills only came on 11–18-leg combos.
+
+**Counterfactual: the same windows without the filter.** Every one of the dropped legs
+won (results checked on Kalshi). The price of the bigger combos is unknown; it was
+estimated as the real quote × each dropped leg's chance:
+
+| Assumed price | Bets | Profit since 1 PM |
+|---|---|---|
+| Actual, filter on | 3 | +$0.32 |
+| No filter, at the estimate | 28 | +$10.54 |
+| No filter, estimate + 0.5¢ | 22 | +$6.87 |
+| No filter, estimate + 1¢ | 15 | +$4.29 |
+
+So the filter cost roughly $4–7 this afternoon. That's one lucky sample of 34 windows: no
+shaky leg failed, and one failure would have cost more than the whole gain.
+
+**Cutoff sweep** (`python -m bt.filter_sweep`, 108 days, 10,071 windows, `MIN_PROB=0.99`,
+legs at 99.9%+ exempt, premium 3¢):
+
+| Drop a leg if it dipped below… | Bets | Losses | 1 loss every… | Older 60% | Newer 40% |
+|---|---|---|---|---|---|
+| No filter | 3,163 | 26 | 122 | 1 in 129 | 1 in 118 |
+| 90% | 2,740 | 19 | 144 | 1 in 197 | 1 in 125 |
+| 93% | 2,571 | 11 | 234 | 1 in 911 | 1 in 166 |
+| 95% | 2,371 | 9 | 263 | 1 in 830 | 1 in 193 |
+| **97%** | **2,026** | **4** | **506** | 1 in 683 | **1 in 448** |
+| 98% (live) | 1,745 | 4 | 436 | 1 in 543 | 1 in 400 |
+
+- **97% beats 98%:** about 16% more bets for the same 4 losses, in both halves.
+- 93–95% look good overall, but in the newer 40% of days they lose about twice as often
+  as 98%, so they don't hold up.
+- 90% and looser bring most of the losses back.
+- Of the 104 legs dropped live, 23 dipped no lower than 97% (would be kept at 97%), 48 no
+  lower than 95%.
+- Few losses per row (1–10): read it as a direction, not a precise rate. Bet counts are
+  high for every row, because live markups on filtered combos were often above 3¢.
+
+**Per 24 hours** (all-in compounding, a loss counts as −100%):
+
+| | 98% | 97% |
+|---|---|---|
+| Median day, 3¢ premium | +2.6% (2–3 bets) | **+3.7%** (3 bets) |
+| Median day, 5¢ premium | 0% (no bets) | 0% (no bets) |
+| Days with a loss | 4 of 108 | 4 of 108 |
+| Live Dec 14, 1 PM → 2:30 AM | +2.7% (3 bets) | about +3–4% (estimate) |
+
+The mean day is much higher, but a few days with hundreds of cheap bets inflate it; the
+median is the honest figure. A loss comes about once a month and, at `BET_FRACTION=1.0`,
+takes most of the balance, so a month's result depends mostly on when that loss lands.
+
+**Recommendation:** `SHAKY_BELOW=0.97`, everything else unchanged. Offered to the owner;
+not applied yet.

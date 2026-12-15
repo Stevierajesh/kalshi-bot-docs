@@ -2,25 +2,16 @@
 
 ## Decisions waiting on the owner
 
-- **Balance is $1.94 after the Dec 14 loss.** The schedule still starts the bot at 9 PM
-  every night, and it keeps betting at about the $1 minimum. `make stop-scheduled`
-  pauses it. Deposit or pause before changing settings.
-- **Shaky-leg filter: ON from the Dec 14 9 PM run** (PR #1 merged, deployed as `e6da36c`;
-  `.env.live` now has `MIN_PROB=0.99`, `SHAKY_BELOW=0.98`, `SHAKY_EXEMPT_ABOVE=0.999`).
-  **Check the first night:**
-  - the startup log line `shaky-leg filter: drop legs below 98.0% within 60s before entry`;
-  - a `watched N markets for 60s before entry` line each window;
-  - `shaky ...: dropped` lines;
-  - how many bets it still takes.
-
-  Backups of the old `.env.live`: `~/env.live.before-shaky-20261214` on the VM.
-  Background below (11-loss-study.md).
-  - Drop legs whose price dipped below 98% in the minute before entry, optionally with
-    `MIN_PROB=0.99`.
-  - Backtest: 1 loss per about 230 bets instead of 44, with the same EV per bet, and about
-    half the bets.
-  - **Not built.** The bot would need each leg's prices from :13:00, either by watching
-    from then or by reading 1-minute candles at :14:00. Offered; waiting on the owner.
+- **Balance $12.06** (Dec 14, 8:30 PM) after a $10 deposit. Trading result since Dec 10:
+  −$17.54 on $29.60 put in.
+- **Shaky-leg filter: ON since Dec 14, 1:02 PM** (`MIN_PROB=0.99`, `SHAKY_BELOW=0.98`,
+  `SHAKY_EXEMPT_ABOVE=0.999`; backup `~/env.live.before-shaky-20261214` on the VM).
+  Working as built, but only 3 bets in 34 windows: the remaining combos are quoted near $1.
+- **Proposed: `SHAKY_BELOW=0.97`** (cutoff sweep, 11-loss-study.md): about 16% more bets
+  for the same losses in the backtest. Waiting on the owner; it would take effect at the
+  next start.
+- **Sizing.** `BET_FRACTION=1.0` means a loss (about once a month at the current settings)
+  takes most of the balance. A smaller fraction shrinks daily gains about in proportion.
 - **Unexplained +$4.24 on Dec 14** (between 4:45 and 4:59 AM ET). No settlement, fill or
   deposit matches it. Check the activity history in the Kalshi app.
 

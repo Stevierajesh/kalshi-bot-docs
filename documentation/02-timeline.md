@@ -151,7 +151,16 @@ Each step records what was asked, what was done, and any decision made.
   not merged). Follow-up study: 99.9%+ legs never lost, even shaky ones; 98–99% legs are
   risky even when steady. Best rule (C): 1 loss per ~372 bets instead of 44, at the same
   EV. See 11-loss-study.md.
-- **Filter switched on** for the Dec 14 9 PM run. The read-only live check at 12:44 PM
+- **Filter switched on** (meant for the 9 PM run; the owner started the bot early, at
+  1:02 PM). The read-only live check at 12:44 PM
   dropped 1 of 18 legs (COPPER, 81% dip). PR #1 merged and deployed automatically
   (`e6da36c`); `.env.live` changed on the VM and the laptop. The owner left the balance at
   $1.94.
+- **First afternoon with the filter** (1:02 PM → 2:29 AM): 3 bets out of 34 windows, all
+  won, +$0.32; $10 deposited at 1:47 PM. Most quotes were above 99¢. Every dropped leg won;
+  without the filter it would probably have made $4–7.
+- **Cutoff sweep** (`backtest/bt/filter_sweep.py`): 97% beats 98% (16% more bets, same
+  losses); looser cutoffs don't hold up in recent data. Median day about +3.7% at 97%,
+  with a loss about once a month. See 11-loss-study.md.
+- **Explainer video** (`risk-averse/tutorial/`, Remotion, 2:09): the algorithm and each
+  night's changes.

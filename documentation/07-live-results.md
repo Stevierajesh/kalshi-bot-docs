@@ -13,9 +13,12 @@ All times are ET unless marked UTC. The raw logs are in `risk-averse/cloud-logs/
 | Dec 11, 8:46 PM → Dec 12, 9:42 AM | 16 executed, 34 no quote, 1 cancelled | $22.60 → $29.83 → **$22.97** | XRP false-alarm cash-out |
 | Dec 12, 9:47 PM → Dec 13, 8:00 AM | 19 executed, 21 no quote, 1 cancelled | $22.97 → **$23.12** (then $23.44 after the last settlement) | First scheduled run; NEAR false-alarm cash-out |
 | Dec 13, 9:00 PM → Dec 14, 8:00 AM | 31 executed, 11 no quote, 2 cancelled | $23.44 → $44.22 → **$1.94** | Weekday night (7–20 legs); ZEC false alarm; **NEAR real loss** |
+| *(+$10 deposited Dec 14, 1:47 PM; $9.80 after the 20¢ fee)* | | | |
+| Dec 14, 1:02 PM → (running) | to 2:29 AM: **3 executed, 31 no quote** | $1.94 → **$12.06** (+$0.32 from bets) | Started early by hand; first run with the shaky-leg filter and `MIN_PROB=0.99`; quotes mostly 99.3¢–100¢ |
 
 **Record after 4 nights:**
-- Every combo held to settlement from Dec 11 to Dec 14 has won: 62 out of 62 (15 + 18 + 29).
+- Every combo held to settlement from Dec 11 to Dec 14 has won: 62 out of 62 (15 + 18 + 29),
+  plus 3 of 3 on the Dec 14 afternoon run.
 - 4 cash-outs: 3 were false alarms (XRP, NEAR, ZEC) and 1 was a real loss (NEAR, Dec 14).
 - The real loss took about 96% of the balance, because the bot stakes everything.
 
@@ -29,6 +32,9 @@ Dec 10):
 | `kalshi-bot-20261212-0943.txt` | to Dec 12 morning |
 | `kalshi-bot-20261213-1534.txt` | to Dec 13 afternoon (adds the schedule timers) |
 | `kalshi-bot-20261214-1105.txt` | to Dec 14 morning (adds the dashboard) |
+
+**Money in vs. now (Dec 14, 8:30 PM):** $30 deposited ($29.60 after fees), balance
+$12.06, no open bets: trading result **−$17.54**.
 
 ## Night of Dec 11→12: XRP false alarm
 
@@ -236,3 +242,16 @@ all leg losses.
   that dipped below 98% in the minute before entry would have dropped this NEAR leg.
 - **Weekday nights mean many more legs.** Combined with no premium cap, that gave lower
   fair values and higher premiums than any previous night.
+
+## Dec 14 afternoon (filter on): few fills
+
+- Started by hand at 1:02 PM ET, so it trades before the 9 PM schedule; the 9 PM timer
+  leaves a running bot alone.
+- Startup log: `shaky-leg filter: drop legs below 98.0% within 60s before entry (legs at
+  99.9%+ exempt)`; every window logs `watched 21 markets for 59s before entry (58 reads)`.
+- To 2:29 AM: 34 windows, 3 bets (1:44 PM $1.94, 2:59 PM $11.76, 4:14 PM $11.93), all won,
+  +$0.32.
+- The other 31 windows: quotes of 99.3¢–100¢, above the 99¢ limit. The filter drops 1–8
+  legs per window; the short, safe combos left are priced near $1.
+- Every leg the filter dropped won. Without the filter the bot would probably have made
+  about $4–7 (11-loss-study.md, "First afternoon live").
